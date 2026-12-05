@@ -173,37 +173,61 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
         )}
 
         {activeTab === 'members' && (
-          <div className="space-y-6">
-            <h1 className="text-2xl font-black text-stone-900">Gestion des Adhésions</h1>
-            <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
-              {membersList.length === 0 ? (
-                <p className="text-stone-500 text-sm py-8 text-center">Aucun membre inscrit pour le moment.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-500">
-                        <th className="py-3 px-4">Nom / Prénom</th>
-                        <th className="py-3 px-4">Email</th>
-                        <th className="py-3 px-4">Téléphone</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {membersList.map((member, index) => (
-                        <tr key={index} className="border-b border-stone-100 hover:bg-stone-50">
-                          <td className="py-3 px-4 font-semibold text-stone-800">{member.name || '-'}</td>
-                          <td className="py-3 px-4 text-stone-600">{member.email || '-'}</td>
-                          <td className="py-3 px-4 text-stone-600">{member.phone || '-'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+  <div className="space-y-6">
+    <h1 className="text-2xl font-black text-stone-900">
+      Gestion des Adhésions ({membersList.length})
+    </h1>
 
+    <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+      {membersList.length === 0 ? (
+        <p className="text-stone-500 text-sm py-8 text-center">
+          Aucun membre inscrit pour le moment.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-50/70">
+                <th className="py-3 px-4">Nom</th>
+                <th className="py-3 px-4">Prénom</th>
+                <th className="py-3 px-4">Adresse</th>
+                <th className="py-3 px-4">Numéro</th>
+                <th className="py-3 px-4">Activité ou profession</th>
+                <th className="py-3 px-4">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {membersList.map((member, index) => (
+                <tr key={member.id || index} className="border-b border-stone-100 hover:bg-stone-50">
+                  <td className="py-3 px-4 font-bold text-stone-900">
+                    {member.lastName || '-'}
+                  </td>
+                  <td className="py-3 px-4 font-semibold text-stone-800">
+                    {member.firstName || '-'}
+                  </td>
+                  <td className="py-3 px-4 text-stone-600">
+                    {member.address || '-'}
+                  </td>
+                  <td className="py-3 px-4 text-stone-700 font-medium">
+                    {member.phone || '-'}
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg">
+                      {member.activity || '-'}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-xs text-stone-400">
+                    {member.date || '-'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+)}
         {activeTab === 'activities' && (
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Gestion des Activités</h1>
