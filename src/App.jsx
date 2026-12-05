@@ -21,8 +21,25 @@ const INITIAL_ACTIVITIES = [
 
 export default function App() {
   const [activePage, setActivePage] = useState('home');
-  const [membersList, setMembersList] = useState([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // --- ÉTAT GLOBAL DES MEMBRES AVEC SAUVEGARDE LOCALE ---
+  const [membersList, setMembersList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('impactelle_members');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('impactelle_members', JSON.stringify(membersList));
+    } catch (err) {
+      console.warn('Erreur sauvegarde membres dans le stockage local :', err);
+    }
+  }, [membersList]);
 
   // --- ÉTAT GLOBAL DES ACTIVITÉS AVEC SAUVEGARDE LOCALE ---
   const [activitiesList, setActivitiesList] = useState(() => {
@@ -35,13 +52,14 @@ export default function App() {
   });
 
   // Sauvegarde automatique à chaque ajout, modification ou suppression
- useEffect(() => {
-  try {
-    localStorage.setItem('impactelle_activities', JSON.stringify(activitiesList));
-  } catch (err) {
-    console.warn('Image trop volumineuse pour le stockage local, conservée en mémoire :', err);
-  }
-}, [activitiesList]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('impactelle_activities', JSON.stringify(activitiesList));
+    } catch (err) {
+      console.warn('Image trop volumineuse pour le stockage local, conservée en mémoire :', err);
+    }
+  }, [activitiesList]);
+
   // États pour l'authentification Admin
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState('');
@@ -304,7 +322,7 @@ export default function App() {
 
       {/* CONTENU PRINCIPAL */}
       <main>
-        {activePage === 'home' && <Hero navigateTo={navigateTo} latestActivities={publishedActivities.slice(0, 3)} />}
+        {activePage === 'home' && <Hero navigateTo={navigateTo} latestActivities={publishedActivities} />}
         {activePage === 'about' && <About />}
         {activePage === 'activities' && <Activities activitiesList={publishedActivities} />}
         {activePage === 'gallery' && <Gallery activitiesList={publishedActivities} />}

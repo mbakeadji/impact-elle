@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function FormReg({ membersList, setMembersList }) {
+export default function FormReg({ membersList = [], setMembersList }) {
   const [membershipForm, setMembershipForm] = useState({ 
     firstName: '', 
     lastName: '', 
@@ -18,7 +18,9 @@ export default function FormReg({ membersList, setMembersList }) {
       date: new Date().toISOString().split('T')[0]
     };
     
-    setMembersList([newMember, ...membersList]);
+    if (setMembersList) {
+      setMembersList((prev) => [newMember, ...(prev || [])]);
+    }
     setMembershipSubmitted(true);
   };
 
