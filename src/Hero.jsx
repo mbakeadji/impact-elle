@@ -192,51 +192,51 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
 
   return (
     <>
-      {/* Hero Slider */}
-      <section className="bg-gradient-to-br from-white via-stone-50 to-emerald-50/30 py-10 lg:py-14 border-b border-stone-200 relative">
+      {/* Hero Slider Compact (tout visible dès l'ouverture) */}
+      <section className="bg-gradient-to-br from-white via-stone-50 to-emerald-50/30 pt-4 pb-8 lg:pt-6 lg:pb-10 border-b border-stone-200 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             
             <div className="lg:col-span-6 z-10">
-              <span className="bg-gradient-to-r from-emerald-800 to-stone-900 text-white font-black text-xs px-3.5 py-1.5 rounded-full uppercase tracking-wider inline-block mb-4 shadow-sm">
+              <span className="bg-gradient-to-r from-emerald-800 to-stone-900 text-white font-black text-[11px] px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2.5 shadow-sm">
                 {slides[currentSlide].tag}
               </span>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-stone-900 leading-tight mb-5 tracking-tight min-h-[100px] lg:min-h-[120px] flex items-center">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-stone-900 leading-tight mb-3 tracking-tight min-h-[72px] lg:min-h-[88px] flex items-center">
                 {slides[currentSlide].title}
               </h1>
 
-              <p className="text-stone-600 text-base leading-relaxed mb-8 min-h-[60px]">
+              <p className="text-stone-600 text-sm sm:text-base leading-relaxed mb-5 min-h-[48px]">
                 {slides[currentSlide].description}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row gap-3 mb-4">
                 <a
                   href="#qui-sommes-nous"
                   onClick={(e) => navigateTo('about', e)}
-                  className="bg-gradient-to-r from-stone-900 to-emerald-800 hover:from-stone-800 hover:to-emerald-700 text-white font-bold px-7 py-3.5 rounded-full text-sm text-center transition-all shadow-md shadow-stone-900/15 hover:-translate-y-0.5 cursor-pointer"
+                  className="bg-gradient-to-r from-stone-900 to-emerald-800 hover:from-stone-800 hover:to-emerald-700 text-white font-bold px-6 py-2.5 rounded-full text-xs sm:text-sm text-center transition-all shadow-md shadow-stone-900/15 hover:-translate-y-0.5 cursor-pointer"
                 >
                   Découvrir notre vision
                 </a>
                 <a
                   href="#activites"
                   onClick={(e) => navigateTo('activities', e)}
-                  className="bg-white hover:bg-emerald-50/50 text-emerald-900 border-2 border-emerald-800/20 font-bold px-7 py-3.5 rounded-full text-sm text-center transition-all shadow-sm cursor-pointer"
+                  className="bg-white hover:bg-emerald-50/50 text-emerald-900 border-2 border-emerald-800/20 font-bold px-6 py-2.5 rounded-full text-xs sm:text-sm text-center transition-all shadow-sm cursor-pointer"
                 >
                   Voir nos activités
                 </a>
               </div>
 
-              <div className="flex items-center space-x-4 pt-2">
+              <div className="flex items-center space-x-4 pt-1">
                 <div className="flex space-x-2">
                   {slides.map((_, idx) => (
                     <button
                       key={idx}
                       onClick={() => setCurrentSlide(idx)}
-                      className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                         idx === currentSlide
-                          ? 'w-8 bg-emerald-800'
-                          : 'w-2.5 bg-stone-300 hover:bg-stone-400'
+                          ? 'w-7 bg-emerald-800'
+                          : 'w-2 bg-stone-300 hover:bg-stone-400'
                       }`}
                       aria-label={`Aller à la diapositive ${idx + 1}`}
                     />
@@ -246,14 +246,14 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
                 <div className="flex space-x-2">
                   <button
                     onClick={prevSlide}
-                    className="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-emerald-800 hover:text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-emerald-800 hover:text-white flex items-center justify-center text-xs transition-colors shadow-sm cursor-pointer"
                     aria-label="Précédent"
                   >
                     &#10094;
                   </button>
                   <button
                     onClick={nextSlide}
-                    className="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-emerald-800 hover:text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-emerald-800 hover:text-white flex items-center justify-center text-xs transition-colors shadow-sm cursor-pointer"
                     aria-label="Suivant"
                   >
                     &#10095;
@@ -264,7 +264,7 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-br from-stone-100 via-white to-emerald-50 h-[420px] sm:h-[520px] flex items-center justify-center">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-gradient-to-br from-stone-100 via-white to-emerald-50 h-[280px] sm:h-[340px] lg:h-[365px] flex items-center justify-center">
                 {slides.map((slide, index) => (
                   <img
                     key={index}
@@ -284,29 +284,29 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
       </section>
 
       {/* Ruban Statistique */}
-      <section className="relative z-20 -mt-6 max-w-6xl mx-auto px-4">
-        <div className="bg-white rounded-2xl shadow-xl border border-stone-200 p-8 grid grid-cols-2 md:grid-cols-4 gap-6 divide-y-0 md:divide-x divide-stone-100 text-center">
+      <section className="relative z-20 -mt-5 max-w-6xl mx-auto px-4">
+        <div className="bg-white rounded-2xl shadow-xl border border-stone-200 p-6 grid grid-cols-2 md:grid-cols-4 gap-6 divide-y-0 md:divide-x divide-stone-100 text-center">
           <div className="p-2">
-            <span className="block text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">100%</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-2 block">Autonomisation</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">100%</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Autonomisation</span>
           </div>
           <div className="p-2">
-            <span className="block text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">+500</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-2 block">Femmes Formées</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">+500</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Femmes Formées</span>
           </div>
           <div className="p-2">
-            <span className="block text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">12+</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-2 block">Projets Accompagnés</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">12+</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Projets Accompagnés</span>
           </div>
           <div className="p-2">
-            <span className="block text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">01</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-2 block">Vision Commune</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">01</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Vision Commune</span>
           </div>
         </div>
       </section>
 
       {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
-      <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 border-b border-stone-200 pb-4">
           <div>
             <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Actualités de terrain</span>
