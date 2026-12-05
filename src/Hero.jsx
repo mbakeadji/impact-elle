@@ -264,14 +264,14 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-stone-900 h-[280px] sm:h-[340px] lg:h-[365px] flex items-center justify-center">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-stone-100 h-[280px] sm:h-[340px] lg:h-[365px]">
                 {slides.map((slide, index) => (
                   <img
                     key={index}
                     src={slide.image}
                     alt={slide.title}
-                    className={`w-full h-full object-contain object-center transition-all duration-700 ease-in-out ${
-                      index === currentSlide ? 'block opacity-100 z-10 scale-100' : 'hidden opacity-0 z-0'
+                    className={`w-full h-full object-cover object-top transition-all duration-700 ease-in-out ${
+                      index === currentSlide ? 'block opacity-100 z-10' : 'hidden opacity-0 z-0'
                     }`}
                   />
                 ))}
@@ -329,11 +329,11 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
               className="bg-white rounded-xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group cursor-pointer"
             >
               <div>
-                <div className="h-32 overflow-hidden relative bg-stone-900 flex items-center justify-center">
+                <div className="h-32 overflow-hidden relative bg-stone-100">
                   <img
                     src={item.image || heroImg1}
                     alt={item.title}
-                    className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-xs text-emerald-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow-2xs z-10 truncate max-w-[85%]">
                     {item.category || "Activité"}
