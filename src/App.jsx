@@ -416,7 +416,7 @@ export default function App() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-stone-500">
-            <p>&copy; 2026 Impact'Elle. Tous droits réservés.</p>
+            <p>&copy; 2026 AllByMyself. Tous droits réservés.</p>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
