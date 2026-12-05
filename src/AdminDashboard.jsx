@@ -10,7 +10,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   const [newDescription, setNewDescription] = useState('');
   const [newImage, setNewImage] = useState('');
 
-  // États fictifs pour les contacts et inscriptions (tu pourras les passer en props plus tard si besoin)
+  // États fictifs pour les contacts et inscriptions
   const [contacts] = useState([
     { id: 1, name: 'Aissatou Diallo', email: 'aissatou@gmail.com', message: 'Je souhaite en savoir plus sur les conditions d’adhésion.', date: '25/08/2026' }
   ]);
@@ -18,6 +18,46 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   const [formRegs] = useState([
     { id: 1, fullName: 'Aminata Ndiaye', phone: '+221 77 123 45 67', activity: 'Agro-business', status: 'Confirmé' }
   ]);
+
+  // Gestion de l'upload d'image locale en haute qualité
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX_WIDTH = 1600;
+        const MAX_HEIGHT = 1600;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+          if (width > height) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          } else {
+            width = Math.round((width * MAX_HEIGHT) / height);
+            height = MAX_HEIGHT;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const highQualityDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        setNewImage(highQualityDataUrl);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Fonction pour ajouter une activité
   const handleAddActivity = (e) => {
@@ -31,7 +71,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
       category: newCategory,
       status: 'Publié',
       description: newDescription || 'Aucune description fournie.',
-      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=80&w=400'
+      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
     };
 
     setActivitiesList([newActivityObj, ...activitiesList]);
@@ -39,6 +79,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
     // Réinitialiser le formulaire
     setNewTitle('');
     setNewDate('');
+    setNewCategory('Formation');
     setNewDescription('');
     setNewImage('');
     alert('Activité ajoutée et publiée avec succès !');
@@ -46,22 +87,11 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
 
   // Fonction pour supprimer une activité
   const handleDeleteActivity = (id) => {
-    if (confirm('Voulez-vous vraiment supprimer cette activité ?')) {
+    if (window.confirm('Voulez-vous vraiment supprimer cette activité ?')) {
       setActivitiesList(activitiesList.filter(act => act.id !== id));
     }
   };
-// Exemple de fonction pour gérer l'upload de l'image dans ton formulaire admin
-const handleImageChange = (e) => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      // Met à jour ton state d'activité avec l'image convertie en base64
-      setNewActivity({ ...newActivity, image: reader.result });
-    };
-    reader.readAsDataURL(file);
-  }
-};
+
   return (
     <div className="min-h-screen bg-stone-100 flex flex-col md:flex-row">
       {/* Sidebar de navigation Admin */}
@@ -222,35 +252,36 @@ const handleImageChange = (e) => {
                       className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
                     />
                   </div>
+
                   <div>
-  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-    Image de l'activité
-  </label>
-  <div className="flex items-center gap-4">
-    <input 
-      type="file" 
-      accept="image/*"
-      onChange={handleImageChange}
-      className="w-full text-sm text-stone-500
-        file:mr-4 file:py-2.5 file:px-4
-        file:rounded-xl file:border-0
-        file:text-xs file:font-bold
-        file:bg-emerald-50 file:text-emerald-800
-        hover:file:bg-emerald-100 cursor-pointer border border-stone-200 rounded-xl p-1 bg-white shadow-sm"
-    />
-  </div>
-  
-  {/* Aperçu miniature de l'image sélectionnée */}
-  {newActivity.image && (
-    <div className="mt-3 relative w-24 h-24 rounded-xl overflow-hidden border border-stone-200 bg-stone-900">
-      <img 
-        src={newActivity.image} 
-        alt="Aperçu" 
-        className="w-full h-full object-cover"
-      />
-    </div>
-  )}
-</div>
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                      Image de l'activité
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="file" 
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="w-full text-sm text-stone-500
+                          file:mr-4 file:py-2 file:px-4
+                          file:rounded-xl file:border-0
+                          file:text-xs file:font-bold
+                          file:bg-emerald-50 file:text-emerald-800
+                          hover:file:bg-emerald-100 cursor-pointer border border-stone-200 rounded-xl p-1 bg-white shadow-sm"
+                      />
+                      {newImage && (
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-stone-200 bg-stone-900 shrink-0">
+                          <img 
+                            src={newImage} 
+                            alt="Aperçu" 
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Description</label>
                   <textarea 
@@ -278,12 +309,21 @@ const handleImageChange = (e) => {
                 <p className="text-stone-500 text-sm py-4">Aucune activité enregistrée.</p>
               ) : (
                 activitiesList.map(act => (
-                  <div key={act.id} className="flex justify-between items-center p-4 rounded-xl border border-stone-100 bg-stone-50/50">
-                    <div>
-                      <h4 className="font-bold text-stone-800">{act.title}</h4>
-                      <p className="text-xs text-stone-500 mt-0.5">Date : {act.date} | Catégorie : {act.category || 'Général'}</p>
+                  <div key={act.id} className="flex justify-between items-center p-4 rounded-xl border border-stone-100 bg-stone-50/50 gap-4">
+                    <div className="flex items-center gap-4">
+                      {act.image && (
+                        <img 
+                          src={act.image} 
+                          alt={act.title} 
+                          className="w-14 h-14 object-cover rounded-xl border border-stone-200 shrink-0"
+                        />
+                      )}
+                      <div>
+                        <h4 className="font-bold text-stone-800">{act.title}</h4>
+                        <p className="text-xs text-stone-500 mt-0.5">Date : {act.date} | Catégorie : {act.category || 'Général'}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-3 shrink-0">
                       <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
                         {act.status}
                       </span>

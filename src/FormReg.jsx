@@ -33,7 +33,7 @@ export default function FormReg({ membersList, setMembersList }) {
             </span>
             <h2 className="text-4xl font-black text-stone-900 mt-1 mb-4">Rejoindre Impact'Elle</h2>
             <p className="text-stone-600 text-sm leading-relaxed">
-              Remplissez ce formulaire pour nous rejoindre. Vos données seront directement intégrées dans votre espace administrateur.
+              Remplissez ce formulaire pour nous rejoindre. Vos données seront directement intégrées dans notre espace administrateur.
             </p>
           </div>
 
