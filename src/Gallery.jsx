@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 
-// Imports des mêmes images que la page Activités
+// Imports des mêmes images de secours que la page Activités
 import img1 from './assets/1957241.jpg';
 import img2 from './assets/1957242.jpg';
 import img3 from './assets/1957243.jpg';
 import img4 from './assets/1957245.jpg';
 import img5 from './assets/1957246.jpg';
 
-export default function Gallery() {
-  // Liste complète des photos avec leurs catégories
-  const galleryPhotos = [
+export default function Gallery({ activitiesList = [] }) {
+  const defaultGalleryPhotos = [
     {
       id: 1,
       image: img1,
@@ -42,6 +41,24 @@ export default function Gallery() {
     }
   ];
 
+  // Récupère les images des activités (celles de l'admin en priorité, sinon les photos par défaut)
+  const galleryPhotos = useMemo(() => {
+    if (!Array.isArray(activitiesList) || activitiesList.length === 0) {
+      return defaultGalleryPhotos;
+    }
+
+    const mappedActivities = activitiesList
+      .filter((act) => Boolean(act.image))
+      .map((act, idx) => ({
+        id: act.id ?? idx + 1,
+        image: act.image,
+        title: act.title || "Activité Impact'Elle",
+        category: act.category || "Formation"
+      }));
+
+    return mappedActivities.length > 0 ? mappedActivities : defaultGalleryPhotos;
+  }, [activitiesList]);
+
   // États pour les filtres et la pagination
   const [selectedCategory, setSelectedCategory] = useState("Tous");
   const [currentPage, setCurrentPage] = useState(1);
@@ -50,17 +67,23 @@ export default function Gallery() {
   // État pour afficher une image en grand format (Lightbox)
   const [activeImage, setActiveImage] = useState(null);
 
-  // Liste des catégories uniques
-  const categories = ["Tous", "Formation", "Concertation", "Certification", "Innovation", "Communauté"];
+  // Liste des catégories uniques dynamiques
+  const categories = useMemo(() => {
+    const uniqueCats = Array.from(
+      new Set(galleryPhotos.map((photo) => photo.category).filter(Boolean))
+    );
+    return ["Tous", ...uniqueCats];
+  }, [galleryPhotos]);
 
   // 1. Filtrage des photos selon la catégorie sélectionnée
-  const filteredPhotos = selectedCategory === "Tous" 
-    ? galleryPhotos 
+  const filteredPhotos = selectedCategory === "Tous"
+    ? galleryPhotos
     : galleryPhotos.filter(photo => photo.category === selectedCategory);
 
   // 2. Calculs pour la pagination basés sur les photos filtrées
   const totalPages = Math.ceil(filteredPhotos.length / itemsPerPage);
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const safePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
+  const indexOfLastItem = safePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentPhotos = filteredPhotos.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -166,9 +189,9 @@ export default function Gallery() {
           <div className="flex justify-center items-center space-x-2">
             <button
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
+              disabled={safePage === 1}
               className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                currentPage === 1
+                safePage === 1
                   ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed'
                   : 'bg-white text-stone-700 border-stone-300 hover:bg-emerald-800 hover:text-white cursor-pointer shadow-sm'
               }`}
@@ -181,7 +204,7 @@ export default function Gallery() {
                 key={number}
                 onClick={() => setCurrentPage(number)}
                 className={`w-9 h-9 rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm ${
-                  currentPage === number
+                  safePage === number
                     ? 'bg-emerald-800 text-white shadow-md shadow-emerald-800/20'
                     : 'bg-white text-stone-700 border border-stone-300 hover:bg-stone-100'
                 }`}
@@ -192,9 +215,9 @@ export default function Gallery() {
 
             <button
               onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
+              disabled={safePage === totalPages}
               className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                currentPage === totalPages
+                safePage === totalPages
                   ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed'
                   : 'bg-white text-stone-700 border-stone-300 hover:bg-emerald-800 hover:text-white cursor-pointer shadow-sm'
               }`}

@@ -307,7 +307,7 @@ export default function App() {
         {activePage === 'home' && <Hero navigateTo={navigateTo} latestActivities={publishedActivities.slice(0, 3)} />}
         {activePage === 'about' && <About />}
         {activePage === 'activities' && <Activities activitiesList={publishedActivities} />}
-        {activePage === 'gallery' && <Gallery />}
+        {activePage === 'gallery' && <Gallery activitiesList={publishedActivities} />}
         {activePage === 'contact' && <Contact />}
         {activePage === 'formreg' && (
           <FormReg membersList={membersList} setMembersList={setMembersList} />
