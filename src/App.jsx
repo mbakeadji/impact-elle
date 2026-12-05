@@ -332,19 +332,101 @@ export default function App() {
         )}
       </main>
 
-      {/* FOOTER */}
-      <footer className="bg-stone-900 text-stone-400 py-12 text-center text-sm space-y-2">
-        <div>
-          <button 
-            onClick={(e) => navigateTo('admin', e)} 
-            className="text-xs text-stone-400 hover:text-emerald-400 transition-colors cursor-pointer bg-transparent border-none underline"
-          >
-            Espace Admin
-          </button>
-        </div>
-        <p>&copy; 2026 Impact'Elle. Tous droits réservés.</p>
-      </footer>
+     {/* FOOTER */}
+      <footer className="bg-stone-900 text-stone-400 pt-12 pb-8 border-t border-stone-800 text-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-stone-800 text-left">
+            
+            {/* Identité */}
+            <div className="md:col-span-2 space-y-3">
+              <div className="flex items-center space-x-3">
+                <div className="w-9 h-9 bg-gradient-to-tr from-emerald-700 to-emerald-900 text-white flex items-center justify-center font-black text-base rounded-xl shadow-sm">
+                  I
+                </div>
+                <div>
+                  <span className="text-lg font-black text-white tracking-tight block">
+                    Impact'Elle
+                  </span>
+                  <span className="text-[10px] uppercase tracking-widest text-emerald-400 font-bold block">
+                    Ensemble vers l'Égalité
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-stone-400 max-w-md leading-relaxed">
+                Mobilisation pour l'autonomisation économique, la formation pratique et le leadership durable des femmes.
+              </p>
+            </div>
 
+            {/* Navigation */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-white">
+                Navigation
+              </h3>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <a href="#home" onClick={(e) => navigateTo('home', e)} className="hover:text-emerald-400 hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Accueil
+                  </a>
+                </li>
+                <li>
+                  <a href="#qui-sommes-nous" onClick={(e) => navigateTo('about', e)} className="hover:text-emerald-400 hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Qui sommes-nous
+                  </a>
+                </li>
+                <li>
+                  <a href="#activites" onClick={(e) => navigateTo('activities', e)} className="hover:text-emerald-400 hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Nos activités
+                  </a>
+                </li>
+                <li>
+                  <a href="#galerie" onClick={(e) => navigateTo('gallery', e)} className="hover:text-emerald-400 hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Galerie
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Liens utiles & Admin */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-white">
+                Rejoindre & Accès
+              </h3>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <a href="#formreg" onClick={(e) => navigateTo('formreg', e)} className="text-emerald-400 hover:text-emerald-300 font-semibold hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Rejoindre Impact'Elle &rarr;
+                  </a>
+                </li>
+                <li>
+                  <a href="#contact" onClick={(e) => navigateTo('contact', e)} className="hover:text-emerald-400 hover:translate-x-1 inline-block transition-all cursor-pointer">
+                    Contact
+                  </a>
+                </li>
+                <li className="pt-1">
+                  <button 
+                    onClick={(e) => navigateTo('admin', e)} 
+                    className="text-xs text-stone-400 hover:text-emerald-400 transition-colors cursor-pointer bg-transparent border-none underline"
+                  >
+                    Espace Admin
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-stone-500">
+            <p>&copy; 2026 Impact'Elle. Tous droits réservés.</p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="text-stone-400 hover:text-emerald-400 transition-colors cursor-pointer"
+            >
+              Haut de page &uarr;
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

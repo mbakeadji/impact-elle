@@ -82,6 +82,41 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     }
   ];
 
+  // Parcours en 3 étapes
+  const steps = [
+    {
+      step: "Étape 1",
+      title: "Adhésion & Diagnostic",
+      description: "Rejoignez le réseau via le formulaire d'adhésion et partagez votre domaine d'activité ou votre projet."
+    },
+    {
+      step: "Étape 2",
+      title: "Formation & Pratique",
+      description: "Participez aux ateliers pratiques sur la gestion, le calcul des coûts et le leadership communautaire."
+    },
+    {
+      step: "Étape 3",
+      title: "Suivi & Rayonnement",
+      description: "Bénéficiez d'un accompagnement continu, d'attestations de compétences et d'un réseau d'entraide actif."
+    }
+  ];
+
+  // Questions fréquentes
+  const faqs = [
+    {
+      question: "Comment rejoindre le réseau Impact'Elle ?",
+      answer: "Cliquez simplement sur « Rejoindre Impact'Elle » pour remplir le formulaire d'adhésion (nom, prénom, adresse, numéro et domaine d'activité). Votre demande est enregistrée dans notre espace de gestion."
+    },
+    {
+      question: "À qui s'adressent les formations et ateliers ?",
+      answer: "Nos sessions sont conçues pour les femmes entrepreneures, porteuses de projets, membres de groupements locaux et toute femme souhaitant renforcer ses compétences."
+    },
+    {
+      question: "Comment proposer un partenariat ou contacter l'équipe ?",
+      answer: "Vous pouvez utiliser la page Contact pour transmettre vos propositions de partenariat, d'intervention ou d'accompagnement auprès de nos initiatives."
+    }
+  ];
+
   // Témoignages initiaux de secours
   const initialTestimonials = [
     {
@@ -126,6 +161,7 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     role: '',
     quote: ''
   });
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   useEffect(() => {
     try {
@@ -432,6 +468,29 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
         </div>
       </section>
 
+      {/* Comment ça marche */}
+      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-8">
+          <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Accompagnement</span>
+          <h2 className="text-2xl sm:text-3xl font-black text-stone-900 mt-1">Comment ça marche</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {steps.map((item) => (
+            <div
+              key={item.step}
+              className="bg-white rounded-2xl p-6 border border-stone-200 shadow-xs hover:shadow-md transition-all duration-200"
+            >
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full inline-block mb-3">
+                {item.step}
+              </span>
+              <h3 className="text-lg font-bold text-stone-900 mb-2">{item.title}</h3>
+              <p className="text-sm text-stone-600 leading-relaxed">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Témoignages + Formulaire Utilisateur (Défilement automatique) */}
       <section className="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
@@ -577,6 +636,42 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Questions Fréquentes (FAQ) */}
+      <section className="py-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Infos pratiques</span>
+          <h2 className="text-2xl sm:text-3xl font-black text-stone-900 mt-1">Questions fréquentes</h2>
+        </div>
+
+        <div className="space-y-3">
+          {faqs.map((faq, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div
+                key={faq.question}
+                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-stone-900 hover:text-emerald-800 transition-colors cursor-pointer"
+                >
+                  <span>{faq.question}</span>
+                  <span className="text-emerald-800 font-black text-base shrink-0">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 text-xs sm:text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-3">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
