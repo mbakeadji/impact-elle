@@ -6,7 +6,7 @@ import heroImg2 from './assets/1957242.jpg';
 import heroImg3 from './assets/1957243.jpg';
 import heroImg4 from './assets/1957245.jpg';
 
-export default function Hero({ navigateTo }) {
+export default function Hero({ navigateTo, latestActivities = [] }) {
   // Données des diapos du slider Hero
   const slides = [
     {
@@ -35,7 +35,7 @@ export default function Hero({ navigateTo }) {
     }
   ];
 
-  // Données factices de secours si l'admin n'a encore rien publié
+  // Données de secours uniquement si aucune activité n'est encore enregistrée
   const defaultNewsActivities = [
     {
       id: 1,
@@ -64,23 +64,9 @@ export default function Hero({ navigateTo }) {
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [newsActivities, setNewsActivities] = useState(defaultNewsActivities);
 
-  // Charger les dernières activités publiées par l'admin depuis le localStorage
-  useEffect(() => {
-    const savedActivities = localStorage.getItem('activities');
-    if (savedActivities) {
-      try {
-        const parsed = JSON.parse(savedActivities);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // On prend par exemple les 3 plus récentes
-          setNewsActivities(parsed.slice(0, 3));
-        }
-      } catch (error) {
-        console.error("Erreur lors du chargement des activités:", error);
-      }
-    }
-  }, []);
+  // Utilise directement les dernières activités reçues depuis App.jsx (sinon les activités par défaut)
+  const displayedActivities = latestActivities.length > 0 ? latestActivities : defaultNewsActivities;
 
   // Rotation automatique toutes les 5 secondes pour le slider
   useEffect(() => {
@@ -221,7 +207,7 @@ export default function Hero({ navigateTo }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {newsActivities.map((item) => (
+          {displayedActivities.map((item) => (
             <article key={item.id} className="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group">
               <div>
                 <div className="h-60 overflow-hidden relative bg-stone-100 flex items-center justify-center">
@@ -246,7 +232,7 @@ export default function Hero({ navigateTo }) {
               </div>
               <div className="px-6 pb-6 pt-2">
                 <button 
-                  onClick={(e) => navigateTo('activities', e, item.id)} 
+                  onClick={(e) => navigateTo('activities', e)} 
                   className="text-emerald-800 font-bold text-sm inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
                 >
                   Lire la suite <span>&rarr;</span>
