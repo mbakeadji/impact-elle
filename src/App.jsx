@@ -35,14 +35,13 @@ export default function App() {
   });
 
   // Sauvegarde automatique à chaque ajout, modification ou suppression
-  useEffect(() => {
-    try {
-      localStorage.setItem('impactelle_activities', JSON.stringify(activitiesList));
-    } catch (e) {
-      console.error('Erreur de sauvegarde locale :', e);
-    }
-  }, [activitiesList]);
-
+ useEffect(() => {
+  try {
+    localStorage.setItem('impactelle_activities', JSON.stringify(activitiesList));
+  } catch (err) {
+    console.warn('Image trop volumineuse pour le stockage local, conservée en mémoire :', err);
+  }
+}, [activitiesList]);
   // États pour l'authentification Admin
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState('');

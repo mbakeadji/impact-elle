@@ -20,71 +20,66 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   ]);
 
   // Gestion de l'upload d'image locale en haute qualité
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+ const handleImageChange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const MAX_WIDTH = 1600;
-        const MAX_HEIGHT = 1600;
-        let width = img.width;
-        let height = img.height;
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxSize = 1200;
+      let { width, height } = img;
 
-        if (width > MAX_WIDTH || height > MAX_HEIGHT) {
-          if (width > height) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          } else {
-            width = Math.round((width * MAX_HEIGHT) / height);
-            height = MAX_HEIGHT;
-          }
+      if (width > maxSize || height > maxSize) {
+        if (width >= height) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
         }
+      }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, width, height);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, width, height);
 
-        const highQualityDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-        setNewImage(highQualityDataUrl);
-      };
-      img.src = event.target.result;
+      // Utilise bien setNewImage (et PAS setNewActivity)
+      setNewImage(canvas.toDataURL('image/jpeg', 0.88));
     };
-    reader.readAsDataURL(file);
+    img.src = event.target.result;
   };
-
+  reader.readAsDataURL(file);
+};
   // Fonction pour ajouter une activité
   const handleAddActivity = (e) => {
-    e.preventDefault();
-    if (!newTitle || !newDate) return;
+  e.preventDefault();
+  if (!newTitle.trim() || !newDate) return;
 
-    const newActivityObj = {
-      id: Date.now(),
-      title: newTitle,
-      date: newDate,
-      category: newCategory,
-      status: 'Publié',
-      description: newDescription || 'Aucune description fournie.',
-      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
-    };
-
-    setActivitiesList([newActivityObj, ...activitiesList]);
-
-    // Réinitialiser le formulaire
-    setNewTitle('');
-    setNewDate('');
-    setNewCategory('Formation');
-    setNewDescription('');
-    setNewImage('');
-    alert('Activité ajoutée et publiée avec succès !');
+  const newActivityObj = {
+    id: Date.now(),
+    title: newTitle.trim(),
+    date: newDate,
+    category: newCategory.trim() || 'Formation',
+    status: 'Publié',
+    description: newDescription.trim() || 'Aucune description fournie.',
+    image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
   };
 
+  setActivitiesList((prev) => [newActivityObj, ...prev]);
+
+  setNewTitle('');
+  setNewDate('');
+  setNewCategory('Formation');
+  setNewDescription('');
+  setNewImage('');
+  alert('Activité ajoutée et publiée avec succès !');
+};
   // Fonction pour supprimer une activité
   const handleDeleteActivity = (id) => {
     if (window.confirm('Voulez-vous vraiment supprimer cette activité ?')) {
