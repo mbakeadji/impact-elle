@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Hero from './Hero';
 import About from './About';
 import Activities from './Activities';
@@ -7,23 +7,41 @@ import Contact from './Contact';
 import FormReg from './FormReg';
 import AdminDashboard from './AdminDashboard';
 
+const INITIAL_ACTIVITIES = [
+  { 
+    id: 1, 
+    title: 'Atelier Leadership Féminin', 
+    date: '2026-09-10', 
+    category: 'Formation', 
+    status: 'Publié', 
+    description: 'Atelier pratique sur le renforcement des capacités managériales.',
+    image: 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=80&w=400' 
+  }
+];
+
 export default function App() {
   const [activePage, setActivePage] = useState('home');
   const [membersList, setMembersList] = useState([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // --- ÉTAT GLOBAL DES ACTIVITÉS (Partagé entre Admin et Site Public) ---
-  const [activitiesList, setActivitiesList] = useState([
-    { 
-      id: 1, 
-      title: 'Atelier Leadership Féminin', 
-      date: '2026-09-10', 
-      category: 'Formation', 
-      status: 'Publié', 
-      description: 'Atelier pratique sur le renforcement des capacités managériales.',
-      image: 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=80&w=400' 
+  // --- ÉTAT GLOBAL DES ACTIVITÉS AVEC SAUVEGARDE LOCALE ---
+  const [activitiesList, setActivitiesList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('impactelle_activities');
+      return saved ? JSON.parse(saved) : INITIAL_ACTIVITIES;
+    } catch {
+      return INITIAL_ACTIVITIES;
     }
-  ]);
+  });
+
+  // Sauvegarde automatique à chaque ajout, modification ou suppression
+  useEffect(() => {
+    try {
+      localStorage.setItem('impactelle_activities', JSON.stringify(activitiesList));
+    } catch (e) {
+      console.error('Erreur de sauvegarde locale :', e);
+    }
+  }, [activitiesList]);
 
   // États pour l'authentification Admin
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -49,7 +67,7 @@ export default function App() {
     }
   };
 
-  // 1. Si on est sur l'onglet 'admin' et pas encore connecté -> Afficher l'écran de connexion
+  // 1. Écran de connexion Admin
   if (activePage === 'admin' && !isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-100 px-4">
@@ -110,7 +128,7 @@ export default function App() {
     );
   }
 
-  // 2. Si on est sur l'onglet 'admin' et connecté -> Afficher le Dashboard complet en lui passant les données
+  // 2. Dashboard Admin
   if (activePage === 'admin' && isAuthenticated) {
     return (
       <AdminDashboard 
@@ -125,7 +143,10 @@ export default function App() {
     );
   }
 
-  // 3. Affichage normal du site (Accueil, À propos, Activités, etc.)
+  // On filtre uniquement les activités publiées pour le site public
+  const publishedActivities = activitiesList.filter(act => act.status !== 'Brouillon');
+
+  // 3. Affichage normal du site
   return (
     <div className="min-h-screen bg-stone-50/50 text-stone-900 font-sans antialiased selection:bg-stone-900 selection:text-white">
       
@@ -282,11 +303,11 @@ export default function App() {
         )}
       </header>
 
-      {/* CONTENU PRINCIPAL : On transmet activitiesList à la page des activités */}
+      {/* CONTENU PRINCIPAL */}
       <main>
-        {activePage === 'home' && <Hero navigateTo={navigateTo} />}
+        {activePage === 'home' && <Hero navigateTo={navigateTo} latestActivities={publishedActivities.slice(0, 3)} />}
         {activePage === 'about' && <About />}
-        {activePage === 'activities' && <Activities activitiesList={activitiesList} />}
+        {activePage === 'activities' && <Activities activitiesList={publishedActivities} />}
         {activePage === 'gallery' && <Gallery />}
         {activePage === 'contact' && <Contact />}
         {activePage === 'formreg' && (
