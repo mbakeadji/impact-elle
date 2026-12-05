@@ -63,9 +63,94 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     }
   ];
 
+  // Piliers d'action
+  const pillars = [
+    {
+      num: "01",
+      title: "Formation & Gestion",
+      description: "Calcul des coûts, comptabilité simplifiée et bonnes pratiques de gestion pour sécuriser et faire croître chaque activité."
+    },
+    {
+      num: "02",
+      title: "Leadership & Solidarité",
+      description: "Renforcement des capacités managériales, structuration des groupements et entraide communautaire sur le terrain."
+    },
+    {
+      num: "03",
+      title: "Autonomisation & Réseau",
+      description: "Valorisation des compétences, mise en réseau et accès facilité aux opportunités économiques durables."
+    }
+  ];
+
+  // Témoignages initiaux de secours
+  const initialTestimonials = [
+    {
+      id: 1,
+      quote: "Les ateliers pratiques m'ont permis de mieux calculer mes coûts de revient et de structurer le suivi de mon activité au quotidien.",
+      author: "Awa N.",
+      role: "Entrepreneure • Dakar"
+    },
+    {
+      id: 2,
+      quote: "Rejoindre Impact'Elle m'a donné confiance en mon leadership et m'a connectée à d'autres femmes dynamiques et solidaires.",
+      author: "Khady D.",
+      role: "Membre active • Touba"
+    },
+    {
+      id: 3,
+      quote: "L'accompagnement concret et l'attestation de compétences ont renforcé la crédibilité de mon projet auprès de mes partenaires.",
+      author: "Mariama S.",
+      role: "Porteuse de projet • Thiès"
+    }
+  ];
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [currentActivityPage, setCurrentActivityPage] = useState(1);
   const itemsPerPage = 10;
+
+  // États pour les témoignages et le formulaire d'ajout
+  const [testimonials, setTestimonials] = useState(() => {
+    try {
+      const saved = localStorage.getItem('impactelle_testimonials');
+      return saved ? JSON.parse(saved) : initialTestimonials;
+    } catch {
+      return initialTestimonials;
+    }
+  });
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [showTestimonialForm, setShowTestimonialForm] = useState(false);
+  const [testimonialSubmitted, setTestimonialSubmitted] = useState(false);
+  const [newTestimonial, setNewTestimonial] = useState({
+    author: '',
+    role: '',
+    quote: ''
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('impactelle_testimonials', JSON.stringify(testimonials));
+    } catch (err) {
+      console.warn('Erreur sauvegarde témoignages :', err);
+    }
+  }, [testimonials]);
+
+  const handleAddTestimonial = (e) => {
+    e.preventDefault();
+    if (!newTestimonial.author.trim() || !newTestimonial.quote.trim()) return;
+
+    const entry = {
+      id: Date.now(),
+      author: newTestimonial.author.trim(),
+      role: newTestimonial.role.trim() || "Membre Impact'Elle",
+      quote: newTestimonial.quote.trim()
+    };
+
+    setTestimonials((prev) => [entry, ...prev]);
+    setActiveTestimonial(0);
+    setNewTestimonial({ author: '', role: '', quote: '' });
+    setTestimonialSubmitted(true);
+    setShowTestimonialForm(false);
+  };
 
   const displayedActivities = latestActivities.length > 0 ? latestActivities : defaultNewsActivities;
   const totalActivityPages = Math.max(1, Math.ceil(displayedActivities.length / itemsPerPage));
@@ -83,6 +168,9 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+
+  const safeTestimonialIndex = testimonials.length > 0 ? Math.min(activeTestimonial, testimonials.length - 1) : 0;
+  const currentQuote = testimonials[safeTestimonialIndex];
 
   return (
     <>
@@ -299,6 +387,182 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
             </button>
           </div>
         )}
+      </section>
+
+      {/* Piliers d'Action */}
+      <section className="py-12 bg-white border-y border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Notre démarche</span>
+            <h2 className="text-2xl sm:text-3xl font-black text-stone-900 mt-1">Nos piliers d'action</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {pillars.map((pillar) => (
+              <div
+                key={pillar.num}
+                className="bg-stone-50/70 rounded-2xl p-6 border border-stone-200/80 hover:border-emerald-800/40 hover:shadow-md transition-all duration-200"
+              >
+                <span className="text-xs font-black text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md inline-block mb-3">
+                  {pillar.num}
+                </span>
+                <h3 className="text-lg font-bold text-stone-900 mb-2">{pillar.title}</h3>
+                <p className="text-sm text-stone-600 leading-relaxed">{pillar.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Témoignages + Formulaire Utilisateur */}
+      <section className="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-8 sm:p-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <span className="text-xs font-black uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full self-start">
+              Paroles de terrain
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setShowTestimonialForm((prev) => !prev);
+                setTestimonialSubmitted(false);
+              }}
+              className="text-xs font-bold uppercase tracking-wider text-emerald-800 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-xl transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              {showTestimonialForm ? 'Fermer le formulaire' : '+ Partager un témoignage'}
+            </button>
+          </div>
+
+          {testimonialSubmitted && (
+            <div className="mb-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold text-center">
+              Merci ! Votre témoignage a bien été ajouté et affiché ci-dessous.
+            </div>
+          )}
+
+          {showTestimonialForm && (
+            <form onSubmit={handleAddTestimonial} className="mb-8 bg-stone-50/80 border border-stone-200 rounded-2xl p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Nom / Prénom *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ex: Aminata S."
+                    value={newTestimonial.author}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, author: e.target.value })}
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Activité / Localité
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ex: Entrepreneure • Dakar"
+                    value={newTestimonial.role}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, role: e.target.value })}
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  Votre témoignage *
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  placeholder="Partagez votre expérience avec Impact'Elle..."
+                  value={newTestimonial.quote}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, quote: e.target.value })}
+                  className="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowTestimonialForm(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/60 transition-colors cursor-pointer"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-800 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+                >
+                  Publier mon témoignage
+                </button>
+              </div>
+            </form>
+          )}
+
+          {currentQuote && (
+            <div className="text-center">
+              <blockquote className="text-lg sm:text-xl font-semibold text-stone-800 max-w-3xl mx-auto leading-relaxed mb-5">
+                « {currentQuote.quote} »
+              </blockquote>
+
+              <div className="text-sm font-bold text-stone-900">
+                {currentQuote.author}
+              </div>
+              <div className="text-xs text-emerald-700 font-semibold mt-0.5 mb-6">
+                {currentQuote.role}
+              </div>
+
+              <div className="flex justify-center gap-2">
+                {testimonials.map((t, idx) => (
+                  <button
+                    key={t.id || t.author}
+                    type="button"
+                    onClick={() => setActiveTestimonial(idx)}
+                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      idx === safeTestimonialIndex
+                        ? 'w-7 bg-emerald-800'
+                        : 'w-2.5 bg-stone-300 hover:bg-stone-400'
+                    }`}
+                    aria-label={`Témoignage ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Appel à l'Action */}
+      <section className="pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-stone-900 via-emerald-900 to-stone-900 rounded-3xl p-8 sm:p-10 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+              Prête à faire partie de la dynamique Impact'Elle ?
+            </h2>
+            <p className="text-stone-200 text-sm sm:text-base mt-2 leading-relaxed">
+              Rejoignez notre réseau de femmes engagées ou contactez notre équipe pour accompagner nos prochaines initiatives.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <a
+              href="#formreg"
+              onClick={(e) => navigateTo('formreg', e)}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 rounded-xl text-xs uppercase tracking-wider text-center transition-colors cursor-pointer"
+            >
+              Rejoindre Impact'Elle &rarr;
+            </a>
+            <a
+              href="#contact"
+              onClick={(e) => navigateTo('contact', e)}
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold px-6 py-3.5 rounded-xl text-xs uppercase tracking-wider text-center transition-colors cursor-pointer"
+            >
+              Nous contacter
+            </a>
+          </div>
+        </div>
       </section>
     </>
   );
