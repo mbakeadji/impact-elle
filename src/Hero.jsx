@@ -118,6 +118,7 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     }
   });
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
   const [showTestimonialForm, setShowTestimonialForm] = useState(false);
   const [testimonialSubmitted, setTestimonialSubmitted] = useState(false);
   const [newTestimonial, setNewTestimonial] = useState({
@@ -133,6 +134,23 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
       console.warn('Erreur sauvegarde témoignages :', err);
     }
   }, [testimonials]);
+
+  // Défilement automatique des témoignages toutes les 5 secondes
+  useEffect(() => {
+    if (testimonials.length <= 1 || isTestimonialPaused || showTestimonialForm) return;
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [testimonials.length, isTestimonialPaused, showTestimonialForm]);
+
+  const nextTestimonial = () => {
+    setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+  };
+
+  const prevTestimonial = () => {
+    setActiveTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  };
 
   const handleAddTestimonial = (e) => {
     e.preventDefault();
@@ -414,9 +432,13 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
         </div>
       </section>
 
-      {/* Témoignages + Formulaire Utilisateur */}
+      {/* Témoignages + Formulaire Utilisateur (Défilement automatique) */}
       <section className="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-8 sm:p-10">
+        <div
+          onMouseEnter={() => setIsTestimonialPaused(true)}
+          onMouseLeave={() => setIsTestimonialPaused(false)}
+          className="bg-white rounded-3xl border border-stone-200 shadow-sm p-8 sm:p-10"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <span className="text-xs font-black uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full self-start">
               Paroles de terrain
@@ -502,8 +524,8 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
           )}
 
           {currentQuote && (
-            <div className="text-center">
-              <blockquote className="text-lg sm:text-xl font-semibold text-stone-800 max-w-3xl mx-auto leading-relaxed mb-5">
+            <div className="text-center transition-all duration-500">
+              <blockquote className="text-lg sm:text-xl font-semibold text-stone-800 max-w-3xl mx-auto leading-relaxed mb-5 min-h-[72px] flex items-center justify-center">
                 « {currentQuote.quote} »
               </blockquote>
 
@@ -514,20 +536,44 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
                 {currentQuote.role}
               </div>
 
-              <div className="flex justify-center gap-2">
-                {testimonials.map((t, idx) => (
+              <div className="flex justify-center items-center gap-3">
+                {testimonials.length > 1 && (
                   <button
-                    key={t.id || t.author}
                     type="button"
-                    onClick={() => setActiveTestimonial(idx)}
-                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      idx === safeTestimonialIndex
-                        ? 'w-7 bg-emerald-800'
-                        : 'w-2.5 bg-stone-300 hover:bg-stone-400'
-                    }`}
-                    aria-label={`Témoignage ${idx + 1}`}
-                  />
-                ))}
+                    onClick={prevTestimonial}
+                    className="w-8 h-8 rounded-full bg-stone-100 hover:bg-emerald-800 text-stone-700 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
+                    aria-label="Témoignage précédent"
+                  >
+                    &#10094;
+                  </button>
+                )}
+
+                <div className="flex justify-center gap-2">
+                  {testimonials.map((t, idx) => (
+                    <button
+                      key={t.id || t.author}
+                      type="button"
+                      onClick={() => setActiveTestimonial(idx)}
+                      className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        idx === safeTestimonialIndex
+                          ? 'w-7 bg-emerald-800'
+                          : 'w-2.5 bg-stone-300 hover:bg-stone-400'
+                      }`}
+                      aria-label={`Témoignage ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+
+                {testimonials.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={nextTestimonial}
+                    className="w-8 h-8 rounded-full bg-stone-100 hover:bg-emerald-800 text-stone-700 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
+                    aria-label="Témoignage suivant"
+                  >
+                    &#10095;
+                  </button>
+                )}
               </div>
             </div>
           )}
