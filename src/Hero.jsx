@@ -64,9 +64,14 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [currentActivityPage, setCurrentActivityPage] = useState(1);
+  const itemsPerPage = 10;
 
-  // Utilise directement les dernières activités reçues depuis App.jsx (sinon les activités par défaut)
   const displayedActivities = latestActivities.length > 0 ? latestActivities : defaultNewsActivities;
+  const totalActivityPages = Math.max(1, Math.ceil(displayedActivities.length / itemsPerPage));
+  const safePage = Math.min(currentActivityPage, totalActivityPages);
+  const startIndex = (safePage - 1) * itemsPerPage;
+  const paginatedActivities = displayedActivities.slice(startIndex, startIndex + itemsPerPage);
 
   // Rotation automatique toutes les 5 secondes pour le slider
   useEffect(() => {
@@ -194,53 +199,106 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
         </div>
       </section>
 
-      {/* Aperçu des Dernières Activités (Dynamiques) */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-stone-200 pb-6">
+      {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
+      <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 border-b border-stone-200 pb-4">
           <div>
             <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Actualités de terrain</span>
-            <h2 className="text-3xl font-black text-stone-900 mt-1">Nos dernières activités</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-stone-900 mt-1">Nos dernières activités</h2>
           </div>
-          <button onClick={(e) => navigateTo('activities', e)} className="text-emerald-800 font-bold text-sm hover:text-emerald-900 transition-colors mt-4 md:mt-0 flex items-center gap-1 cursor-pointer">
+          <button
+            type="button"
+            onClick={(e) => navigateTo('activities', e)}
+            className="text-emerald-800 font-bold text-sm hover:text-emerald-900 transition-colors mt-3 md:mt-0 flex items-center gap-1 cursor-pointer"
+          >
             Voir toutes les actualités &rarr;
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {displayedActivities.map((item) => (
-            <article key={item.id} className="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {paginatedActivities.map((item) => (
+            <article
+              key={item.id}
+              onClick={(e) => navigateTo('activities', e)}
+              className="bg-white rounded-xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group cursor-pointer"
+            >
               <div>
-                <div className="h-60 overflow-hidden relative bg-stone-100 flex items-center justify-center">
-                  <img 
-                    src={item.image || heroImg1} 
-                    alt={item.title} 
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" 
+                <div className="h-32 overflow-hidden relative bg-stone-100 flex items-center justify-center">
+                  <img
+                    src={item.image || heroImg1}
+                    alt={item.title}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-emerald-900 text-[11px] font-black px-3 py-1 rounded-full shadow-sm z-10">
+                  <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-xs text-emerald-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow-2xs z-10 truncate max-w-[85%]">
                     {item.category || "Activité"}
                   </span>
                 </div>
-                <div className="p-6">
-                  <span className="text-xs font-bold text-emerald-700 block mb-2">{item.date || "Récemment"}</span>
-                  <h3 className="text-xl font-bold text-stone-900 mb-3 group-hover:text-emerald-800 transition-colors">
+                <div className="p-3.5">
+                  <span className="text-[11px] font-bold text-emerald-700 block mb-1">
+                    {item.date || "Récemment"}
+                  </span>
+                  <h3 className="text-sm font-bold text-stone-900 mb-1.5 group-hover:text-emerald-800 transition-colors line-clamp-2 leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-stone-600 text-sm leading-relaxed line-clamp-3">
+                  <p className="text-stone-600 text-xs leading-relaxed line-clamp-2">
                     {item.description}
                   </p>
                 </div>
               </div>
-              <div className="px-6 pb-6 pt-2">
-                <button 
-                  onClick={(e) => navigateTo('activities', e)} 
-                  className="text-emerald-800 font-bold text-sm inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
-                >
-                  Lire la suite <span>&rarr;</span>
-                </button>
+              <div className="px-3.5 pb-3 pt-1">
+                <span className="text-emerald-800 font-bold text-xs inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Voir l'activité &rarr;
+                </span>
               </div>
             </article>
           ))}
         </div>
+
+        {/* Pagination (10 éléments par page) */}
+        {totalActivityPages > 1 && (
+          <div className="mt-8 flex justify-center items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrentActivityPage((prev) => Math.max(prev - 1, 1))}
+              disabled={safePage === 1}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                safePage === 1
+                  ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed'
+                  : 'bg-white text-stone-700 border-stone-300 hover:bg-emerald-800 hover:text-white cursor-pointer'
+              }`}
+            >
+              &larr; Préc.
+            </button>
+
+            {Array.from({ length: totalActivityPages }, (_, i) => i + 1).map((pageNum) => (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => setCurrentActivityPage(pageNum)}
+                className={`w-8 h-8 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  safePage === pageNum
+                    ? 'bg-emerald-800 text-white shadow-xs'
+                    : 'bg-white text-stone-700 border border-stone-300 hover:bg-stone-100'
+                }`}
+              >
+                {pageNum}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setCurrentActivityPage((prev) => Math.min(prev + 1, totalActivityPages))}
+              disabled={safePage === totalActivityPages}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                safePage === totalActivityPages
+                  ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed'
+                  : 'bg-white text-stone-700 border-stone-300 hover:bg-emerald-800 hover:text-white cursor-pointer'
+              }`}
+            >
+              Suiv. &rarr;
+            </button>
+          </div>
+        )}
       </section>
     </>
   );
