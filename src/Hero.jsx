@@ -341,8 +341,8 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
         </div>
       </section>
 
-      {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
-      <section className="py-10 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
+      <section className="py-10 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 border-b border-stone-200 pb-4 gap-2">
           <div>
             <span className="text-xs font-black uppercase tracking-widest text-emerald-800">Actualités de terrain</span>
@@ -357,12 +357,12 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
           {paginatedActivities.map((item) => (
             <article
               key={item.id}
               onClick={(e) => navigateTo('activities', e)}
-              className="min-w-0 bg-white rounded-xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group cursor-pointer"
+              className="w-full min-w-0 bg-white rounded-xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="h-36 sm:h-32 overflow-hidden relative bg-stone-100">
@@ -379,10 +379,10 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
                   <span className="text-[11px] font-bold text-emerald-700 block mb-1">
                     {item.date || "Récemment"}
                   </span>
-                  <h3 className="text-sm font-bold text-stone-900 mb-1.5 group-hover:text-emerald-800 transition-colors line-clamp-2 leading-snug break-words">
+                  <h3 className="text-sm font-bold text-stone-900 mb-1.5 group-hover:text-emerald-800 transition-colors line-clamp-2 leading-snug break-words break-all">
                     {item.title}
                   </h3>
-                  <p className="text-stone-600 text-xs leading-relaxed line-clamp-2 break-words">
+                  <p className="text-stone-600 text-xs leading-relaxed line-clamp-2 break-words break-all">
                     {item.description}
                   </p>
                 </div>
@@ -442,6 +442,7 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
           </div>
         )}
       </section>
+      
       {/* Piliers d'Action */}
       <section className="py-12 bg-white border-y border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
