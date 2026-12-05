@@ -87,7 +87,7 @@ export default function App() {
   // 1. Écran de connexion Admin
   if (activePage === 'admin' && !isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-100 px-4">
+      <div className="min-h-screen overflow-x-hidden flex items-center justify-center bg-stone-100 px-4">
         <div className="max-w-md w-full bg-white rounded-3xl shadow-lg border border-stone-200 p-8 relative">
           <button 
             onClick={(e) => navigateTo('home', e)} 
