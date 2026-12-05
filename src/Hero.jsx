@@ -264,13 +264,13 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-stone-100 h-[280px] sm:h-[340px] lg:h-[365px]">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-stone-100 h-[310px] sm:h-[370px] lg:h-[400px]">
                 {slides.map((slide, index) => (
                   <img
                     key={index}
                     src={slide.image}
                     alt={slide.title}
-                    className={`w-full h-full object-cover object-top transition-all duration-700 ease-in-out ${
+                    className={`w-full h-full object-cover object-[50%_25%] transition-all duration-700 ease-in-out ${
                       index === currentSlide ? 'block opacity-100 z-10' : 'hidden opacity-0 z-0'
                     }`}
                   />
