@@ -179,9 +179,7 @@ export default function App() {
             </span>
               </marquee>
           </div>
-          <a href="#activites" onClick={(e) => navigateTo('activities', e)} className="text-emerald-300 hover:text-white font-semibold transition-colors flex items-center gap-1 shrink-0 cursor-pointer">
-            Voir le journal des activités &rarr;
-          </a>
+        
         </div>
       </aside>
 
