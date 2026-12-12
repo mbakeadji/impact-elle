@@ -168,8 +168,8 @@ export default function App() {
     <div className="min-h-screen bg-stone-50/50 text-stone-900 font-sans antialiased selection:bg-stone-900 selection:text-white">
       
       {/* BANDEAU SUPÉRIEUR */}
-      <marquee> 
       <aside aria-label="Annonce d'actualité" className="bg-gradient-to-r from-stone-900 via-emerald-900 to-stone-900 text-stone-100 text-xs py-2.5 px-4 shadow-sm">
+        <marquee> 
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           <div className="flex items-center space-x-2">
              <span className="bg-emerald-700 text-white font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider shadow-sm">
@@ -182,9 +182,9 @@ export default function App() {
           </div>
         
         </div>
-        
+        </marquee> 
       </aside>
-      </marquee> 
+      
 
       {/* NAVIGATION MODERNE */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
