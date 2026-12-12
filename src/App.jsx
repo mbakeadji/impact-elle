@@ -171,12 +171,13 @@ export default function App() {
       <aside aria-label="Annonce d'actualité" className="bg-gradient-to-r from-stone-900 via-emerald-900 to-stone-900 text-stone-100 text-xs py-2.5 px-4 shadow-sm">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           <div className="flex items-center space-x-2">
-            <span className="bg-emerald-700 text-white font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider shadow-sm">
-              Impact
+             <marquee> <span className="bg-emerald-700 text-white font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider shadow-sm">
+              Impactelle
             </span>
             <span className="truncate text-stone-200 font-medium">
               Mobilisation pour l'autonomisation économique et le leadership des femmes.
             </span>
+              </marquee>
           </div>
           <a href="#activites" onClick={(e) => navigateTo('activities', e)} className="text-emerald-300 hover:text-white font-semibold transition-colors flex items-center gap-1 shrink-0 cursor-pointer">
             Voir le journal des activités &rarr;
