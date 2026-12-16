@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { supabase } from './supabaseClient';
 import Hero from './Hero';
 import About from './About';
 import Activities from './Activities';
@@ -59,6 +60,77 @@ export default function App() {
       console.warn('Image trop volumineuse pour le stockage local, conservée en mémoire :', err);
     }
   }, [activitiesList]);
+
+  // --- ÉTAT GLOBAL DES MESSAGES ---
+  const [messagesList, setMessagesList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('admin_messages');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // --- CHARGEMENT DEPUIS SUPABASE (PC & SMARTPHONE) ---
+  useEffect(() => {
+    const fetchCloudData = async () => {
+      try {
+        const { data: actsData, error: actsError } = await supabase
+          .from('activities')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (!actsError && actsData && actsData.length > 0) {
+          setActivitiesList(actsData);
+          try {
+            localStorage.setItem('impactelle_activities', JSON.stringify(actsData));
+          } catch {}
+        }
+
+        const { data: membersData, error: membersError } = await supabase
+          .from('members')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (!membersError && membersData) {
+          setMembersList(membersData);
+          try {
+            localStorage.setItem('impactelle_members', JSON.stringify(membersData));
+          } catch {}
+        }
+
+        const { data: msgsData, error: msgsError } = await supabase
+          .from('messages')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (!msgsError && msgsData) {
+          setMessagesList(msgsData);
+          try {
+            localStorage.setItem('admin_messages', JSON.stringify(msgsData));
+          } catch {}
+        }
+      } catch (err) {
+        console.warn('Mode hors ligne / repli local :', err);
+      }
+    };
+
+    fetchCloudData();
+  }, []);
+
+  // Synchronisation de l'ajout d'un membre vers Supabase
+  const handleUpdateMembers = (updater) => {
+    setMembersList((prev) => {
+      const nextList = typeof updater === 'function' ? updater(prev) : updater;
+      const latestMember = nextList[0];
+      if (latestMember) {
+        supabase.from('members').upsert([latestMember]).then(({ error }) => {
+          if (error) console.error('Erreur sync membre Supabase:', error);
+        });
+      }
+      return nextList;
+    });
+  };
 
   // États pour l'authentification Admin
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -152,6 +224,7 @@ export default function App() {
         membersList={membersList}
         activitiesList={activitiesList}
         setActivitiesList={setActivitiesList}
+        messagesList={messagesList}
         onLogout={() => {
           setIsAuthenticated(false);
           navigateTo('home');
@@ -161,11 +234,11 @@ export default function App() {
   }
 
   // On filtre uniquement les activités publiées pour le site public
-  const publishedActivities = activitiesList.filter(act => act.status !== 'Brouillon');
+  const publishedActivities = activitiesList.filter(act => act.status === 'Publié');
 
   // 3. Affichage normal du site
   return (
-    <div className="min-h-screen bg-stone-50/50 text-stone-900 font-sans antialiased selection:bg-stone-900 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-stone-50/50 text-stone-900 font-sans antialiased selection:bg-stone-900 selection:text-white">
       
       {/* BANDEAU SUPÉRIEUR */}
       <aside aria-label="Annonce d'actualité" className="bg-gradient-to-r from-stone-900 via-emerald-900 to-stone-900 text-stone-100 text-xs py-2.5 px-4 shadow-sm">
@@ -328,9 +401,11 @@ export default function App() {
         {activePage === 'about' && <About />}
         {activePage === 'activities' && <Activities activitiesList={publishedActivities} />}
         {activePage === 'gallery' && <Gallery activitiesList={publishedActivities} />}
-        {activePage === 'contact' && <Contact />}
+        {activePage === 'contact' && (
+          <Contact onNewMessage={(msg) => setMessagesList((prev) => [msg, ...prev])} />
+        )}
         {activePage === 'formreg' && (
-          <FormReg membersList={membersList} setMembersList={setMembersList} />
+          <FormReg membersList={membersList} setMembersList={handleUpdateMembers} />
         )}
       </main>
 

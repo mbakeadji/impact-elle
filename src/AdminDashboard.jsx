@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { supabase } from './supabaseClient';
 
-export default function AdminDashboard({ membersList = [], activitiesList = [], setActivitiesList, onLogout }) {
+export default function AdminDashboard({ membersList = [], activitiesList = [], setActivitiesList, messagesList = [], onLogout }) {
   const [activeTab, setActiveTab] = useState('overview');
 
   // États locaux pour le formulaire d'ajout d'une nouvelle activité
@@ -10,85 +11,112 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   const [newDescription, setNewDescription] = useState('');
   const [newImage, setNewImage] = useState('');
 
-  // États fictifs pour les contacts et inscriptions
-  const [contacts] = useState([
-    { id: 1, name: 'Aissatou Diallo', email: 'aissatou@gmail.com', message: 'Je souhaite en savoir plus sur les conditions d’adhésion.', date: '25/08/2026' }
-  ]);
-
   const [formRegs] = useState([
     { id: 1, fullName: 'Aminata Ndiaye', phone: '+221 77 123 45 67', activity: 'Agro-business', status: 'Confirmé' }
   ]);
 
-  // Gestion de l'upload d'image locale en haute qualité
- const handleImageChange = (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+  // Gestion de l'upload d'image locale optimisée PC & Smartphone
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxSize = 1200;
-      let { width, height } = img;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSize = 800;
+        let { width, height } = img;
 
-      if (width > maxSize || height > maxSize) {
-        if (width >= height) {
-          height = Math.round((height * maxSize) / width);
-          width = maxSize;
-        } else {
-          width = Math.round((width * maxSize) / height);
-          height = maxSize;
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
         }
-      }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, width, height);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
 
-      // Utilise bien setNewImage (et PAS setNewActivity)
-      setNewImage(canvas.toDataURL('image/jpeg', 0.88));
+        setNewImage(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.src = event.target.result;
     };
-    img.src = event.target.result;
+    reader.readAsDataURL(file);
   };
-  reader.readAsDataURL(file);
-};
+
   // Fonction pour ajouter une activité
-  const handleAddActivity = (e) => {
-  e.preventDefault();
-  if (!newTitle.trim() || !newDate) return;
+  const handleAddActivity = async (e) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newDate) return;
 
-  const newActivityObj = {
-    id: Date.now(),
-    title: newTitle.trim(),
-    date: newDate,
-    category: newCategory.trim() || 'Formation',
-    status: 'Publié',
-    description: newDescription.trim() || 'Aucune description fournie.',
-    image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
+    const newActivityObj = {
+      id: Date.now(),
+      title: newTitle.trim(),
+      date: newDate,
+      category: newCategory.trim() || 'Formation',
+      status: 'Publié',
+      description: newDescription.trim() || 'Aucune description fournie.',
+      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
+    };
+
+    try {
+      await supabase.from('activities').insert([newActivityObj]);
+    } catch (err) {
+      console.warn('Erreur sync activité Supabase :', err);
+    }
+
+    setActivitiesList((prev) => [newActivityObj, ...prev]);
+
+    setNewTitle('');
+    setNewDate('');
+    setNewCategory('Formation');
+    setNewDescription('');
+    setNewImage('');
+    alert('Activité ajoutée et publiée avec succès !');
   };
 
-  setActivitiesList((prev) => [newActivityObj, ...prev]);
+  // Basculer l'affichage public d'une activité (Publié <-> Masqué)
+  const handleToggleStatus = async (act) => {
+    const nextStatus = act.status === 'Publié' ? 'Masqué' : 'Publié';
 
-  setNewTitle('');
-  setNewDate('');
-  setNewCategory('Formation');
-  setNewDescription('');
-  setNewImage('');
-  alert('Activité ajoutée et publiée avec succès !');
-};
+    setActivitiesList((prev) =>
+      prev.map((item) =>
+        item.id === act.id ? { ...item, status: nextStatus } : item
+      )
+    );
+
+    try {
+      await supabase
+        .from('activities')
+        .update({ status: nextStatus })
+        .eq('id', act.id);
+    } catch (err) {
+      console.warn('Erreur mise à jour statut Supabase :', err);
+    }
+  };
+
   // Fonction pour supprimer une activité
-  const handleDeleteActivity = (id) => {
+  const handleDeleteActivity = async (id) => {
     if (window.confirm('Voulez-vous vraiment supprimer cette activité ?')) {
+      try {
+        await supabase.from('activities').delete().eq('id', id);
+      } catch (err) {
+        console.warn('Erreur suppression Supabase :', err);
+      }
       setActivitiesList(activitiesList.filter(act => act.id !== id));
     }
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 flex flex-col md:flex-row">
+    <div className="min-h-screen overflow-x-hidden bg-stone-100 flex flex-col md:flex-row">
       {/* Sidebar de navigation Admin */}
       <aside className="w-full md:w-64 bg-stone-900 text-stone-300 flex flex-col justify-between p-6 shadow-md">
         <div>
@@ -131,7 +159,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
               onClick={() => setActiveTab('contacts')} 
               className={`w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${activeTab === 'contacts' ? 'bg-emerald-800 text-white font-bold shadow-sm' : 'hover:bg-stone-800'}`}
             >
-              ✉️ Messages ({contacts.length})
+              ✉️ Messages ({messagesList.length})
             </button>
           </nav>
         </div>
@@ -147,7 +175,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
       </aside>
 
       {/* Contenu principal du Dashboard */}
-      <main className="flex-1 p-6 md:p-10 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto">
         {activeTab === 'overview' && (
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Tableau de Bord</h1>
@@ -166,68 +194,69 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
               </div>
               <div className="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
                 <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Messages</p>
-                <p className="text-3xl font-black text-stone-900 mt-2">{contacts.length}</p>
+                <p className="text-3xl font-black text-stone-900 mt-2">{messagesList.length}</p>
               </div>
             </div>
           </div>
         )}
 
         {activeTab === 'members' && (
-  <div className="space-y-6">
-    <h1 className="text-2xl font-black text-stone-900">
-      Gestion des Adhésions ({membersList.length})
-    </h1>
+          <div className="space-y-6">
+            <h1 className="text-2xl font-black text-stone-900">
+              Gestion des Adhésions ({membersList.length})
+            </h1>
 
-    <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
-      {membersList.length === 0 ? (
-        <p className="text-stone-500 text-sm py-8 text-center">
-          Aucun membre inscrit pour le moment.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-50/70">
-                <th className="py-3 px-4">Nom</th>
-                <th className="py-3 px-4">Prénom</th>
-                <th className="py-3 px-4">Adresse</th>
-                <th className="py-3 px-4">Numéro</th>
-                <th className="py-3 px-4">Activité ou profession</th>
-                <th className="py-3 px-4">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {membersList.map((member, index) => (
-                <tr key={member.id || index} className="border-b border-stone-100 hover:bg-stone-50">
-                  <td className="py-3 px-4 font-bold text-stone-900">
-                    {member.lastName || '-'}
-                  </td>
-                  <td className="py-3 px-4 font-semibold text-stone-800">
-                    {member.firstName || '-'}
-                  </td>
-                  <td className="py-3 px-4 text-stone-600">
-                    {member.address || '-'}
-                  </td>
-                  <td className="py-3 px-4 text-stone-700 font-medium">
-                    {member.phone || '-'}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg">
-                      {member.activity || '-'}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-xs text-stone-400">
-                    {member.date || '-'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  </div>
-)}
+            <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+              {membersList.length === 0 ? (
+                <p className="text-stone-500 text-sm py-8 text-center">
+                  Aucun membre inscrit pour le moment.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-50/70">
+                        <th className="py-3 px-4">Nom</th>
+                        <th className="py-3 px-4">Prénom</th>
+                        <th className="py-3 px-4">Adresse</th>
+                        <th className="py-3 px-4">Numéro</th>
+                        <th className="py-3 px-4">Activité ou profession</th>
+                        <th className="py-3 px-4">Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {membersList.map((member, index) => (
+                        <tr key={member.id || index} className="border-b border-stone-100 hover:bg-stone-50">
+                          <td className="py-3 px-4 font-bold text-stone-900">
+                            {member.lastName || '-'}
+                          </td>
+                          <td className="py-3 px-4 font-semibold text-stone-800">
+                            {member.firstName || '-'}
+                          </td>
+                          <td className="py-3 px-4 text-stone-600">
+                            {member.address || '-'}
+                          </td>
+                          <td className="py-3 px-4 text-stone-700 font-medium">
+                            {member.phone || '-'}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg">
+                              {member.activity || '-'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-xs text-stone-400">
+                            {member.date || '-'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'activities' && (
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Gestion des Activités</h1>
@@ -328,8 +357,8 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
                 <p className="text-stone-500 text-sm py-4">Aucune activité enregistrée.</p>
               ) : (
                 activitiesList.map(act => (
-                  <div key={act.id} className="flex justify-between items-center p-4 rounded-xl border border-stone-100 bg-stone-50/50 gap-4">
-                    <div className="flex items-center gap-4">
+                  <div key={act.id} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 rounded-xl border border-stone-100 bg-stone-50/50 gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
                       {act.image && (
                         <img 
                           src={act.image} 
@@ -337,15 +366,23 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
                           className="w-14 h-14 object-cover rounded-xl border border-stone-200 shrink-0"
                         />
                       )}
-                      <div>
-                        <h4 className="font-bold text-stone-800">{act.title}</h4>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-stone-800 break-words">{act.title}</h4>
                         <p className="text-xs text-stone-500 mt-0.5">Date : {act.date} | Catégorie : {act.category || 'Général'}</p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-3 shrink-0">
-                      <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
-                        {act.status}
-                      </span>
+                    <div className="flex items-center space-x-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(act)}
+                        className={`px-3 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
+                          act.status === 'Publié'
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                        }`}
+                      >
+                        {act.status === 'Publié' ? '● Publié' : '○ Masqué'}
+                      </button>
                       <button 
                         onClick={() => handleDeleteActivity(act.id)}
                         className="text-red-500 hover:text-red-700 text-xs font-bold px-2.5 py-1 bg-red-50 rounded-lg cursor-pointer"
@@ -383,15 +420,27 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Messages de Contact</h1>
             <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 space-y-4">
-              {contacts.map(c => (
-                <div key={c.id} className="p-4 rounded-xl border border-stone-100 bg-stone-50/50 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-bold text-stone-800">{c.name} <span className="text-xs font-normal text-stone-500">({c.email})</span></h3>
-                    <span className="text-xs text-stone-400">{c.date}</span>
+              {messagesList.length === 0 ? (
+                <p className="text-stone-500 text-sm py-4">Aucun message reçu pour le moment.</p>
+              ) : (
+                messagesList.map(c => (
+                  <div key={c.id} className="p-4 rounded-xl border border-stone-100 bg-stone-50/50 space-y-1">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
+                      <h3 className="font-bold text-stone-800">
+                        {c.name} <span className="text-xs font-normal text-stone-500">({c.email})</span>
+                      </h3>
+                      <span className="text-xs text-stone-400">{c.date}</span>
+                    </div>
+                    {c.subject && (
+                      <p className="text-xs font-bold text-emerald-800">Sujet : {c.subject}</p>
+                    )}
+                    {c.phone && (
+                      <p className="text-xs text-stone-500">Tél : {c.phone}</p>
+                    )}
+                    <p className="text-sm text-stone-600 pt-1 break-words">{c.message}</p>
                   </div>
-                  <p className="text-sm text-stone-600 pt-1">{c.message}</p>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         )}
