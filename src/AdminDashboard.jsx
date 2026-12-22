@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 
-export default function AdminDashboard({ membersList = [], activitiesList = [], setActivitiesList, messagesList = [], onLogout }) {
+export default function AdminDashboard({ membersList = [], activitiesList = [], setActivitiesList, messagesList = [], setMessagesList, onLogout }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [cloudStatus, setCloudStatus] = useState({ ok: null, message: 'Vérification connexion Cloud...' });
   const [isSyncing, setIsSyncing] = useState(false);
+  const [localMessages, setLocalMessages] = useState(messagesList);
+  const [selectedMessage, setSelectedMessage] = useState(null);
 
   // États locaux pour le formulaire d'ajout d'une nouvelle activité
   const [newTitle, setNewTitle] = useState('');
@@ -16,6 +18,84 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   const [formRegs] = useState([
     { id: 1, fullName: 'Aminata Ndiaye', phone: '+221 77 123 45 67', activity: 'Agro-business', status: 'Confirmé' }
   ]);
+
+  useEffect(() => {
+    setLocalMessages(messagesList);
+  }, [messagesList]);
+
+  const updateMessagesState = (updater) => {
+    setLocalMessages((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (typeof setMessagesList === 'function') {
+        setMessagesList(next);
+      }
+      return next;
+    });
+  };
+
+  const getGmailReplyUrl = (msg) => {
+    const subject = encodeURIComponent(`Re: ${msg.subject || "Message Impact'Elle"}`);
+    const body = encodeURIComponent(
+      `\n\n--- Message de ${msg.name || ''} (${msg.date || ''}) ---\n${msg.message || ''}`
+    );
+    return `https://mail.google.com/mail/?authuser=lambaka.tifa@gmail.com&view=cm&fs=1&to=${encodeURIComponent(
+      msg.email || ''
+    )}&su=${subject}&body=${body}`;
+  };
+
+  const handleOpenMessage = async (msg) => {
+    setSelectedMessage(msg);
+    if (!msg.read) {
+      updateMessagesState((prev) =>
+        (prev || []).map((m) => (m.id === msg.id ? { ...m, read: true } : m))
+      );
+      try {
+        const saved = JSON.parse(localStorage.getItem('admin_messages') || '[]');
+        localStorage.setItem(
+          'admin_messages',
+          JSON.stringify(saved.map((m) => (m.id === msg.id ? { ...m, read: true } : m)))
+        );
+      } catch {}
+      await supabase.from('messages').update({ read: true }).eq('id', msg.id);
+    }
+  };
+
+  const handleToggleReadMessage = async (msg) => {
+    const nextRead = !msg.read;
+    updateMessagesState((prev) =>
+      (prev || []).map((m) => (m.id === msg.id ? { ...m, read: nextRead } : m))
+    );
+    if (selectedMessage?.id === msg.id) {
+      setSelectedMessage({ ...msg, read: nextRead });
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('admin_messages') || '[]');
+      localStorage.setItem(
+        'admin_messages',
+        JSON.stringify(saved.map((m) => (m.id === msg.id ? { ...m, read: nextRead } : m)))
+      );
+    } catch {}
+    const { error } = await supabase.from('messages').update({ read: nextRead }).eq('id', msg.id);
+    if (error) {
+      alert(`Erreur mise à jour lecture : ${error.message}`);
+    }
+  };
+
+  const handleDeleteMessage = async (msgId) => {
+    if (!window.confirm('Supprimer définitivement ce message ?')) return;
+    updateMessagesState((prev) => (prev || []).filter((m) => m.id !== msgId));
+    if (selectedMessage?.id === msgId) {
+      setSelectedMessage(null);
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('admin_messages') || '[]');
+      localStorage.setItem('admin_messages', JSON.stringify(saved.filter((m) => m.id !== msgId)));
+    } catch {}
+    const { error } = await supabase.from('messages').delete().eq('id', msgId);
+    if (error) {
+      alert(`Erreur suppression message : ${error.message}`);
+    }
+  };
 
   // Test immédiat de la connexion Supabase à l'ouverture de l'Admin
   useEffect(() => {
@@ -200,7 +280,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
               onClick={() => setActiveTab('contacts')} 
               className={`w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${activeTab === 'contacts' ? 'bg-emerald-800 text-white font-bold shadow-sm' : 'hover:bg-stone-800'}`}
             >
-              ✉️ Messages ({messagesList.length})
+              ✉️ Messages ({localMessages.length})
             </button>
           </nav>
         </div>
@@ -255,7 +335,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
               </div>
               <div className="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
                 <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Messages</p>
-                <p className="text-3xl font-black text-stone-900 mt-2">{messagesList.length}</p>
+                <p className="text-3xl font-black text-stone-900 mt-2">{localMessages.length}</p>
               </div>
             </div>
           </div>
@@ -469,15 +549,29 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Messages de Contact</h1>
             <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 space-y-4">
-              {messagesList.length === 0 ? (
+              {localMessages.length === 0 ? (
                 <p className="text-stone-500 text-sm py-4">Aucun message reçu pour le moment.</p>
               ) : (
-                messagesList.map(c => (
-                  <div key={c.id} className="p-4 rounded-xl border border-stone-100 bg-stone-50/50 space-y-1">
+                localMessages.map(c => (
+                  <div
+                    key={c.id}
+                    className={`p-4 rounded-xl border space-y-1 ${
+                      c.read ? 'border-stone-200 bg-stone-50/70' : 'border-emerald-300 bg-white'
+                    }`}
+                  >
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                      <h3 className="font-bold text-stone-800">
-                        {c.name} <span className="text-xs font-normal text-stone-500">({c.email})</span>
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-stone-800">
+                          {c.name} <span className="text-xs font-normal text-stone-500">({c.email})</span>
+                        </h3>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            c.read ? 'bg-stone-200 text-stone-700' : 'bg-emerald-100 text-emerald-900'
+                          }`}
+                        >
+                          {c.read ? 'Lu' : 'Non lu'}
+                        </span>
+                      </div>
                       <span className="text-xs text-stone-400">{c.date}</span>
                     </div>
                     {c.subject && (
@@ -486,10 +580,99 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
                     {c.phone && (
                       <p className="text-xs text-stone-500">Tél : {c.phone}</p>
                     )}
-                    <p className="text-sm text-stone-600 pt-1 break-words">{c.message}</p>
+                    <p className="text-sm text-stone-600 pt-1 break-words line-clamp-3">{c.message}</p>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-3 mt-2 border-t border-stone-100">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenMessage(c)}
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white transition-colors cursor-pointer"
+                      >
+                        Lire
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleReadMessage(c)}
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors cursor-pointer"
+                      >
+                        {c.read ? 'Marquer non lu' : 'Marquer lu'}
+                      </button>
+                      {c.email && (
+                        <a
+                          href={getGmailReplyUrl(c)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors"
+                        >
+                          Répondre (Gmail)
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMessage(c.id)}
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 transition-colors cursor-pointer ml-auto"
+                      >
+                        Supprimer
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        )}
+
+        {selectedMessage && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-black text-stone-900">
+                    {selectedMessage.subject || 'Message de contact'}
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    {selectedMessage.name} • {selectedMessage.email} • {selectedMessage.date}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMessage(null)}
+                  className="text-stone-400 hover:text-stone-700 font-bold text-lg cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-800 whitespace-pre-line max-h-72 overflow-y-auto">
+                {selectedMessage.message}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleReadMessage(selectedMessage)}
+                  className="text-xs font-bold px-3.5 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 cursor-pointer"
+                >
+                  {selectedMessage.read ? 'Marquer non lu' : 'Marquer lu'}
+                </button>
+                {selectedMessage.email && (
+                  <a
+                    href={getGmailReplyUrl(selectedMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white"
+                  >
+                    Répondre depuis lambaka.tifa@gmail.com
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDeleteMessage(selectedMessage.id)}
+                  className="text-xs font-bold px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 cursor-pointer"
+                >
+                  Supprimer
+                </button>
+              </div>
             </div>
           </div>
         )}
