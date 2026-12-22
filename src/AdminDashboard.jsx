@@ -195,12 +195,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
             >
               👥 Adhésions ({membersList.length})
             </button>
-            <button 
-              onClick={() => setActiveTab('formreg')} 
-              className={`w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${activeTab === 'formreg' ? 'bg-emerald-800 text-white font-bold shadow-sm' : 'hover:bg-stone-800'}`}
-            >
-              🎓 Inscriptions Form. ({formRegs.length})
-            </button>
+         
             <button 
               onClick={() => setActiveTab('contacts')} 
               className={`w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${activeTab === 'contacts' ? 'bg-emerald-800 text-white font-bold shadow-sm' : 'hover:bg-stone-800'}`}
