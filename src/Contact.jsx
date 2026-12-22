@@ -88,7 +88,7 @@ export default function Contact({ onNewMessage }) {
               <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
               <h3 className="text-lg font-black tracking-wide uppercase text-emerald-400 mb-2">Coordonnées Directes</h3>
               <p className="text-stone-300 text-xs leading-relaxed mb-6">
-                Vous pouvez également nous joindre directement via nos canaux officiels ou nous rendre visite au siège.
+                Association Impact'Elle (issue du GIE Women'incub) — hubs communautaires, mairies et ARD au Sénégal.
               </p>
 
               <div className="space-y-6 text-sm">
@@ -96,7 +96,7 @@ export default function Contact({ onNewMessage }) {
                   <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">📍</span>
                   <div>
                     <strong className="block text-white font-bold">Siège Social</strong>
-                    <span className="text-stone-300 text-xs">Dakar, Sénégal (Permanence administrative)</span>
+                    <span className="text-stone-300 text-xs">Ngerigne Bambara, Mbour, Sénégal</span>
                   </div>
                 </div>
 
@@ -104,7 +104,7 @@ export default function Contact({ onNewMessage }) {
                   <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">📞</span>
                   <div>
                     <strong className="block text-white font-bold">Téléphone & WhatsApp</strong>
-                    <span className="text-stone-300 text-xs">+221 33 000 00 00 / +221 77 000 00 00</span>
+                    <span className="text-stone-300 text-xs">+221 78 129 25 35</span>
                   </div>
                 </div>
 
@@ -112,7 +112,7 @@ export default function Contact({ onNewMessage }) {
                   <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">✉️</span>
                   <div>
                     <strong className="block text-white font-bold">E-mail Officiel</strong>
-                    <span className="text-stone-300 text-xs">contact@impactelle.org</span>
+                    <span className="text-stone-300 text-xs">contact@impactelle.sn</span>
                   </div>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function Contact({ onNewMessage }) {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="+221 77 000 00 00"
+                      placeholder="+221 78 129 25 35"
                       className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-600 transition-colors shadow-sm"
                     />
                   </div>
