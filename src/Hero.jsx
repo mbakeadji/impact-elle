@@ -11,27 +11,27 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
   const slides = [
     {
       image: heroImg1,
-      tag: "Inspiration & Innovation",
-      title: "Investir dans les femmes, révéler le potentiel.",
-      description: "Impact'Elle œuvre pour le renforcement des capacités entrepreneuriales, la solidarité communautaire et l'autonomisation durable des femmes."
+      tag: "Vision & Collaboration",
+      title: "Fédérer les femmes, révéler le potentiel.",
+      description: "Issue du GIE Women'incub, Impact'Elle est une association fédératrice dédiée au leadership et au développement économique des femmes, particulièrement en milieu rural."
     },
     {
       image: heroImg2,
-      tag: "Formations Pratiques",
-      title: "Gestion d'entreprise et calcul des coûts.",
-      description: "Accompagnement terrain pour maîtriser la gestion financière, la rentabilité et la pérennisation des micro-entreprises."
+      tag: "Incubateur ACC'ELLE-R",
+      title: "De l'idée au MVP avec un suivi sur mesure.",
+      description: "Mentorat individuel, ateliers collectifs, accès à des experts et appui à la structuration dans l'agriculture, ses dérivés et la mode (cosmétiques naturels)."
     },
     {
       image: heroImg3,
-      tag: "Lien & Solidarité",
-      title: "Ateliers de stratégie et concertation locale.",
-      description: "Des espaces de co-création pour structurer les réseaux de femmes et multiplier l'impact économique communautaire."
+      tag: "Hubs Communautaires",
+      title: "Innovation, Fab-Lab et boutiques solidaires.",
+      description: "Déployés en partenariat avec les mairies et les ARD pour rapprocher formation, transformation locale et commercialisation des territoires."
     },
     {
       image: heroImg4,
-      tag: "Reconnaissance",
-      title: "Valorisation des compétences & Certifications.",
-      description: "Attestation officielle des compétences acquises pour faciliter l'accès au financement et aux marchés institutionnels."
+      tag: "Accès au Marché",
+      title: "Concept stores et plateforme e-commerce.",
+      description: "Valorisation des produits issus du réseau rural à travers des espaces d'exposition, de restauration locale et une commercialisation à grande échelle."
     }
   ];
 
@@ -40,26 +40,26 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     {
       id: 1,
       image: heroImg1,
-      category: "Formation",
+      category: "ACC'ELLE-R",
       date: "20 Août 2026",
-      title: "Atelier pratique sur la gestion financière",
-      description: "Session de formation intensive axée sur le calcul des coûts et la tenue de la comptabilité simplifiée pour les entrepreneures."
+      title: "Atelier d'incubation et de structuration",
+      description: "Accompagnement pratique sur la gestion d'entreprise, le marketing et la formalisation des projets portés par des femmes."
     },
     {
       id: 2,
       image: heroImg2,
-      category: "Autonomisation",
+      category: "Fab-Lab",
       date: "14 Août 2026",
-      title: "Remise d'attestations de compétences",
-      description: "Célébration des femmes ayant achevé avec succès leur parcours d'accompagnement et de formation professionnelle."
+      title: "Transformation locale et valeur ajoutée",
+      description: "Sessions techniques axées sur la transformation des matières premières locales (céréales, fruits, légumes et cosmétiques naturels)."
     },
     {
       id: 3,
       image: heroImg3,
-      category: "Communauté",
+      category: "Hubs & Forums",
       date: "05 Août 2026",
-      title: "Rencontre de concertation locale",
-      description: "Échanges stratégiques pour renforcer la synergie entre les groupements de femmes et élargir les opportunités de marché."
+      title: "Concertation territoriale et partenariats",
+      description: "Échanges avec les mairies, ARD et acteurs locaux pour renforcer le maillage des hubs communautaires et l'accès aux marchés."
     }
   ];
 
@@ -67,18 +67,18 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
   const pillars = [
     {
       num: "01",
-      title: "Formation & Gestion",
-      description: "Calcul des coûts, comptabilité simplifiée et bonnes pratiques de gestion pour sécuriser et faire croître chaque activité."
+      title: "Incubation & Accélération ACC'ELLE-R",
+      description: "Accompagnement de l'idée au MVP puis passage à l'échelle : mentorat, ateliers collectifs, accès à des experts, réseautage et appui à la recherche de financement."
     },
     {
       num: "02",
-      title: "Leadership & Solidarité",
-      description: "Renforcement des capacités managériales, structuration des groupements et entraide communautaire sur le terrain."
+      title: "Hubs Communautaires & Fab-Labs",
+      description: "Espaces de proximité en partenariat avec les mairies et ARD réunissant un hub d'innovation, un fab-lab de transformation et une boutique solidaire."
     },
     {
       num: "03",
-      title: "Autonomisation & Réseau",
-      description: "Valorisation des compétences, mise en réseau et accès facilité aux opportunités économiques durables."
+      title: "Accès au Marché & Concept Stores",
+      description: "Agrégation et écoulement des productions locales via une plateforme e-commerce, des boutiques solidaires et des concept stores avec restauration."
     }
   ];
 
@@ -87,17 +87,17 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     {
       step: "Étape 1",
       title: "Adhésion & Diagnostic",
-      description: "Rejoignez le réseau via le formulaire d'adhésion et partagez votre domaine d'activité ou votre projet."
+      description: "Rejoignez le réseau via le formulaire d'adhésion et précisez votre profil (porteuse de projet, cheffe d'entreprise ou en recherche d'emploi) et votre domaine."
     },
     {
       step: "Étape 2",
-      title: "Formation & Pratique",
-      description: "Participez aux ateliers pratiques sur la gestion, le calcul des coûts et le leadership communautaire."
+      title: "Incubation, Fab-Lab & Formation",
+      description: "Participez aux parcours d'incubation, aux cohortes du hub d'innovation ou du fab-lab et aux ateliers de gestion, transformation et leadership."
     },
     {
       step: "Étape 3",
-      title: "Suivi & Rayonnement",
-      description: "Bénéficiez d'un accompagnement continu, d'attestations de compétences et d'un réseau d'entraide actif."
+      title: "Structuration & Débouchés",
+      description: "Bénéficiez d'un appui à la formalisation, aux financements et à la commercialisation via les boutiques solidaires, concept stores et e-commerce."
     }
   ];
 
@@ -108,12 +108,12 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
       answer: "Cliquez simplement sur « Rejoindre Impact'Elle » pour remplir le formulaire d'adhésion (nom, prénom, adresse, numéro et domaine d'activité). Votre demande est enregistrée dans notre espace de gestion."
     },
     {
-      question: "À qui s'adressent les formations et ateliers ?",
-      answer: "Nos sessions sont conçues pour les femmes entrepreneures, porteuses de projets, membres de groupements locaux et toute femme souhaitant renforcer ses compétences."
+      question: "À qui s'adressent les programmes d'Impact'Elle ?",
+      answer: "Nos actions s'adressent aux porteuses de projets (idéation ou lancement), aux cheffes d'entreprise souhaitant se structurer et passer à l'échelle, ainsi qu'aux femmes et filles en recherche de formation ou d'emploi."
     },
     {
       question: "Comment proposer un partenariat ou contacter l'équipe ?",
-      answer: "Vous pouvez utiliser la page Contact pour transmettre vos propositions de partenariat, d'intervention ou d'accompagnement auprès de nos initiatives."
+      answer: "Vous pouvez utiliser la page Contact pour transmettre vos propositions de partenariat institutionnel (mairies, ARD, organisations), d'investissement ou d'accompagnement."
     }
   ];
 
@@ -121,19 +121,19 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
   const initialTestimonials = [
     {
       id: 1,
-      quote: "Les ateliers pratiques m'ont permis de mieux calculer mes coûts de revient et de structurer le suivi de mon activité au quotidien.",
+      quote: "L'accompagnement sur la gestion et la structuration m'a aidée à clarifier mon modèle économique et à mieux organiser mon activité.",
       author: "Awa N.",
       role: "Entrepreneure • Dakar"
     },
     {
       id: 2,
-      quote: "Rejoindre Impact'Elle m'a donné confiance en mon leadership et m'a connectée à d'autres femmes dynamiques et solidaires.",
+      quote: "Rejoindre Impact'Elle m'a permis d'échanger avec d'autres femmes engagées et de renforcer ma confiance dans le leadership local.",
       author: "Khady D.",
       role: "Membre active • Touba"
     },
     {
       id: 3,
-      quote: "L'accompagnement concret et l'attestation de compétences ont renforcé la crédibilité de mon projet auprès de mes partenaires.",
+      quote: "La mise en relation et les ateliers pratiques ont ouvert de nouvelles perspectives pour valoriser nos productions locales.",
       author: "Mariama S.",
       role: "Porteuse de projet • Thiès"
     }
@@ -323,25 +323,25 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
       <section className="relative z-20 -mt-5 max-w-6xl mx-auto px-4">
         <div className="bg-white rounded-2xl shadow-xl border border-stone-200 p-6 grid grid-cols-2 md:grid-cols-4 gap-6 divide-y-0 md:divide-x divide-stone-100 text-center">
           <div className="p-2">
-            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">100%</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Autonomisation</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">+7 000</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Bénéficiaires (2025)</span>
           </div>
           <div className="p-2">
-            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">+500</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Femmes Formées</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">45</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Hubs visés</span>
           </div>
           <div className="p-2">
-            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">12+</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Projets Accompagnés</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">100/an</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Par hub (objectif)</span>
           </div>
           <div className="p-2">
-            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">01</span>
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Vision Commune</span>
+            <span className="block text-3xl sm:text-4xl font-black bg-gradient-to-r from-stone-900 to-emerald-800 bg-clip-text text-transparent">03</span>
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider mt-1.5 block">Piliers de hub</span>
           </div>
         </div>
       </section>
 
-    {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
+      {/* Aperçu des Dernières Activités (Compactes, ligne de 5, 10 par page) */}
       <section className="py-10 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 border-b border-stone-200 pb-4 gap-2">
           <div>
@@ -708,3 +708,4 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     </>
   );
 }
+```[cite: 15, 21, 22, 23, 24, 25, 26, 27, 34]
