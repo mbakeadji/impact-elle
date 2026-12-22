@@ -708,4 +708,3 @@ export default function Hero({ navigateTo, latestActivities = [] }) {
     </>
   );
 }
-```[cite: 15, 21, 22, 23, 24, 25, 26, 27, 34]
