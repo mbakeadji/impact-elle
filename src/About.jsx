@@ -15,7 +15,7 @@ export default function About({ navigateTo }) {
             Découvrez l'engagement d'Impact'Elle
           </h2>
           <p className="text-stone-600 mt-3 text-sm sm:text-base leading-relaxed">
-            Une dynamique collective pensée par et pour les femmes, engagée pour transformer durablement l'écosystème entrepreneurial et le leadership communautaire.
+            Structure d'accompagnement fédératrice et laboratoire de collaboration dédiés au leadership et au développement économique des femmes, particulièrement en milieu rural.
           </p>
         </div>
 
@@ -30,11 +30,11 @@ export default function About({ navigateTo }) {
             </div>
             
             <h3 className="text-2xl sm:text-3xl font-extrabold text-stone-900 leading-snug">
-              Bâtir des ponts vers l'autonomie financière et l'excellence professionnelle.
+              Solidifier le tissu socio-économique des femmes et accélérer leur autonomisation.
             </h3>
 
             <p className="text-stone-600 leading-relaxed text-sm sm:text-base">
-              Fondée avec la conviction profonde que l'autonomisation des femmes est le moteur du développement, <strong className="text-stone-900">Impact'Elle</strong> structure des parcours d'accompagnement complets. De la maîtrise des coûts de revient à la gestion d'entreprise, nous outillons chaque entrepreneure pour révéler son plein potentiel.
+              Issue du GIE Women'incub et devenue association, <strong className="text-stone-900">Impact'Elle</strong> fédère porteuses de projets, cheffes d'entreprise et femmes en recherche d'emploi. À travers l'incubateur et l'accélérateur <strong className="text-stone-900">ACC'ELLE-R</strong>, nos hubs communautaires et nos canaux de commercialisation, nous accompagnons la structuration, la transformation locale et l'accès au marché.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -42,9 +42,9 @@ export default function About({ navigateTo }) {
                 <div className="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold mb-3 shadow-md shadow-emerald-800/20 text-sm">
                   01
                 </div>
-                <h4 className="font-bold text-stone-900 mb-1 text-sm sm:text-base">Formation & Terroir</h4>
+                <h4 className="font-bold text-stone-900 mb-1 text-sm sm:text-base">Incubation & Fab-Labs</h4>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Des ateliers pratiques ancrés dans les réalités économiques locales.
+                  Accompagnement de l'idée au MVP, mentorat et transformation agricole, cosmétique et artisanale.
                 </p>
               </div>
 
@@ -52,9 +52,9 @@ export default function About({ navigateTo }) {
                 <div className="w-9 h-9 rounded-xl bg-stone-900 text-white flex items-center justify-center font-bold mb-3 shadow-md shadow-stone-900/20 text-sm">
                   02
                 </div>
-                <h4 className="font-bold text-stone-900 mb-1 text-sm sm:text-base">Réseau & Solidarité</h4>
+                <h4 className="font-bold text-stone-900 mb-1 text-sm sm:text-base">Hubs & Accès au Marché</h4>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Création de synergies puissantes entre groupements féminins.
+                  Partenariats avec mairies et ARD, boutiques solidaires, concept stores et e-commerce.
                 </p>
               </div>
             </div>
@@ -92,15 +92,15 @@ export default function About({ navigateTo }) {
               <span className="text-emerald-400 font-black text-xs uppercase tracking-widest block mb-2">Notre Vision</span>
               <h3 className="text-lg sm:text-xl font-bold mb-2">L'Égalité par l'Action</h3>
               <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                Offrir aux femmes les clés stratégiques pour siéger au cœur des décisions économiques de demain.
+                Offrir aux femmes et aux filles, notamment rurales, un écosystème inclusif pour leur résilience économique.
               </p>
             </div>
 
             <div>
               <span className="text-emerald-400 font-black text-xs uppercase tracking-widest block mb-2">Notre Mission</span>
-              <h3 className="text-lg sm:text-xl font-bold mb-2">Accompagner & Certifier</h3>
+              <h3 className="text-lg sm:text-xl font-bold mb-2">Incuber, Structurer & Relier</h3>
               <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                Structurer les micro-entreprises, formaliser les compétences et faciliter l'accès aux marchés.
+                Formaliser les initiatives, renforcer les capacités techniques et ouvrir l'accès aux financements et marchés.
               </p>
             </div>
 
@@ -108,7 +108,7 @@ export default function About({ navigateTo }) {
               <span className="text-emerald-400 font-black text-xs uppercase tracking-widest block mb-2">Nos Valeurs</span>
               <h3 className="text-lg sm:text-xl font-bold mb-2">Solidarité & Rigueur</h3>
               <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                Cultiver l'entraide communautaire alliée à des standards professionnels irréprochables.
+                Cultiver la collaboration multi-acteurs, l'équité des chances et la durabilité institutionnelle et environnementale.
               </p>
             </div>
           </div>
