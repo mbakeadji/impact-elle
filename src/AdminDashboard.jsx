@@ -329,10 +329,7 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
                 <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Activités</p>
                 <p className="text-3xl font-black text-stone-900 mt-2">{activitiesList.length}</p>
               </div>
-              <div className="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
-                <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Inscriptions Form.</p>
-                <p className="text-3xl font-black text-stone-900 mt-2">{formRegs.length}</p>
-              </div>
+
               <div className="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
                 <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Messages</p>
                 <p className="text-3xl font-black text-stone-900 mt-2">{localMessages.length}</p>
