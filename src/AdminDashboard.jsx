@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 
 export default function AdminDashboard({ membersList = [], activitiesList = [], setActivitiesList, messagesList = [], onLogout }) {
   const [activeTab, setActiveTab] = useState('overview');
+  const [cloudStatus, setCloudStatus] = useState({ ok: null, message: 'Vérification connexion Cloud...' });
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // États locaux pour le formulaire d'ajout d'une nouvelle activité
   const [newTitle, setNewTitle] = useState('');
@@ -14,6 +16,51 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
   const [formRegs] = useState([
     { id: 1, fullName: 'Aminata Ndiaye', phone: '+221 77 123 45 67', activity: 'Agro-business', status: 'Confirmé' }
   ]);
+
+  // Test immédiat de la connexion Supabase à l'ouverture de l'Admin
+  useEffect(() => {
+    const checkCloud = async () => {
+      try {
+        const { data, error } = await supabase.from('activities').select('id');
+        if (error) {
+          setCloudStatus({ ok: false, message: `Erreur Supabase : ${error.message}` });
+        } else {
+          setCloudStatus({ ok: true, message: `Cloud connecté (${data.length} activité(s) en ligne)` });
+        }
+      } catch (err) {
+        setCloudStatus({ ok: false, message: `Connexion impossible : ${err.message}` });
+      }
+    };
+    checkCloud();
+  }, [activitiesList.length]);
+
+  // Envoyer toutes les activités présentes sur l'ordinateur vers Supabase
+  const handlePushLocalToCloud = async () => {
+    setIsSyncing(true);
+    try {
+      const payload = activitiesList.map((act) => ({
+        id: act.id,
+        title: act.title,
+        date: act.date,
+        category: act.category || 'Formation',
+        status: act.status || 'Publié',
+        description: act.description || '',
+        image: act.image || ''
+      }));
+
+      const { error } = await supabase.from('activities').upsert(payload, { onConflict: 'id' });
+      if (error) {
+        alert(`Échec synchronisation : ${error.message}`);
+      } else {
+        setCloudStatus({ ok: true, message: `Cloud connecté (${payload.length} activité(s) en ligne)` });
+        alert(`${payload.length} activité(s) synchronisée(s) avec succès ! Recharge la page sur ton téléphone.`);
+      }
+    } catch (err) {
+      alert(`Erreur réseau : ${err.message}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   // Gestion de l'upload d'image locale optimisée PC & Smartphone
   const handleImageChange = (e) => {
@@ -64,13 +111,14 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
       category: newCategory.trim() || 'Formation',
       status: 'Publié',
       description: newDescription.trim() || 'Aucune description fournie.',
-      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=90&w=1200'
+      image: newImage || 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&q=80&w=800'
     };
 
-    try {
-      await supabase.from('activities').insert([newActivityObj]);
-    } catch (err) {
-      console.warn('Erreur sync activité Supabase :', err);
+    const { error } = await supabase.from('activities').insert([newActivityObj]);
+    if (error) {
+      alert(`Attention : enregistré sur cet appareil uniquement. Erreur Cloud : ${error.message}`);
+    } else {
+      alert('Activité ajoutée et publiée sur PC et Smartphone !');
     }
 
     setActivitiesList((prev) => [newActivityObj, ...prev]);
@@ -80,7 +128,6 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
     setNewCategory('Formation');
     setNewDescription('');
     setNewImage('');
-    alert('Activité ajoutée et publiée avec succès !');
   };
 
   // Basculer l'affichage public d'une activité (Publié <-> Masqué)
@@ -93,23 +140,22 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
       )
     );
 
-    try {
-      await supabase
-        .from('activities')
-        .update({ status: nextStatus })
-        .eq('id', act.id);
-    } catch (err) {
-      console.warn('Erreur mise à jour statut Supabase :', err);
+    const { error } = await supabase
+      .from('activities')
+      .update({ status: nextStatus })
+      .eq('id', act.id);
+
+    if (error) {
+      alert(`Erreur mise à jour Cloud : ${error.message}`);
     }
   };
 
   // Fonction pour supprimer une activité
   const handleDeleteActivity = async (id) => {
     if (window.confirm('Voulez-vous vraiment supprimer cette activité ?')) {
-      try {
-        await supabase.from('activities').delete().eq('id', id);
-      } catch (err) {
-        console.warn('Erreur suppression Supabase :', err);
+      const { error } = await supabase.from('activities').delete().eq('id', id);
+      if (error) {
+        alert(`Erreur suppression Cloud : ${error.message}`);
       }
       setActivitiesList(activitiesList.filter(act => act.id !== id));
     }
@@ -176,6 +222,26 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
 
       {/* Contenu principal du Dashboard */}
       <main className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto">
+        {/* Bandeau d'état de synchronisation Cloud */}
+        <div className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          cloudStatus.ok === false
+            ? 'bg-red-50 border-red-200 text-red-800'
+            : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+        }`}>
+          <div className="text-xs font-bold">
+            {cloudStatus.ok === false ? '⚠️ ' : '☁️ '}
+            {cloudStatus.message}
+          </div>
+          <button
+            type="button"
+            onClick={handlePushLocalToCloud}
+            disabled={isSyncing}
+            className="bg-stone-900 text-emerald-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
+          >
+            {isSyncing ? 'Synchronisation...' : '☁️ Envoyer mes activités locales vers le Cloud'}
+          </button>
+        </div>
+
         {activeTab === 'overview' && (
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Tableau de Bord</h1>
@@ -227,26 +293,16 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
                     <tbody>
                       {membersList.map((member, index) => (
                         <tr key={member.id || index} className="border-b border-stone-100 hover:bg-stone-50">
-                          <td className="py-3 px-4 font-bold text-stone-900">
-                            {member.lastName || '-'}
-                          </td>
-                          <td className="py-3 px-4 font-semibold text-stone-800">
-                            {member.firstName || '-'}
-                          </td>
-                          <td className="py-3 px-4 text-stone-600">
-                            {member.address || '-'}
-                          </td>
-                          <td className="py-3 px-4 text-stone-700 font-medium">
-                            {member.phone || '-'}
-                          </td>
+                          <td className="py-3 px-4 font-bold text-stone-900">{member.lastName || '-'}</td>
+                          <td className="py-3 px-4 font-semibold text-stone-800">{member.firstName || '-'}</td>
+                          <td className="py-3 px-4 text-stone-600">{member.address || '-'}</td>
+                          <td className="py-3 px-4 text-stone-700 font-medium">{member.phone || '-'}</td>
                           <td className="py-3 px-4">
                             <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg">
                               {member.activity || '-'}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-xs text-stone-400">
-                            {member.date || '-'}
-                          </td>
+                          <td className="py-3 px-4 text-xs text-stone-400">{member.date || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -261,7 +317,6 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
           <div className="space-y-6">
             <h1 className="text-2xl font-black text-stone-900">Gestion des Activités</h1>
             
-            {/* Formulaire d'ajout d'une activité */}
             <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
               <h3 className="font-bold text-stone-800 text-base mb-4">Ajouter une nouvelle activité</h3>
               <form onSubmit={handleAddActivity} className="space-y-4">
@@ -350,7 +405,6 @@ export default function AdminDashboard({ membersList = [], activitiesList = [], 
               </form>
             </div>
 
-            {/* Liste des activités existantes */}
             <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 space-y-4">
               <h3 className="font-bold text-stone-800 text-base mb-2">Activités enregistrées</h3>
               {activitiesList.length === 0 ? (
